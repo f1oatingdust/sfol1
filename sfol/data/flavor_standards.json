@@ -1,0 +1,84 @@
+{
+  "version": "0.2.0",
+  "note": "复合味型标准化比例库（v0.2 候选标准）：以主料 200g 为基准给出调料克数、Sauce.ratio 归一化模板、糖酸比、单份钠目标与感官目标区间。来源为经典菜谱配比整理，standard_status=draft_reference 表示尚未经感官盲测标准化，不伪装成国标。",
+  "base_serving_g": 200,
+  "standards": {
+    "duojiao": {
+      "name_zh": "剁椒鲜辣", "standard_status": "draft_reference",
+      "source": "湘菜剁椒炒菜常见配比整理（主料 200g 基准）",
+      "ingredients_g": {"剁椒": 30, "蒜": 6, "葱": 4, "生抽": 8, "糖": 5, "淀粉": 4, "食用油": 12},
+      "sauce_ratio": {"duojiao": 0.55, "soy": 0.10, "sugar": 0.12},
+      "sugar_acid_ratio": [1.0, 0.45],
+      "salt_pct_target": 1.4,
+      "sodium_mg_per_serving": 1450,
+      "tolerance": 0.25,
+      "sensory_ranges": {"salty": [0.60, 0.82], "umami": [0.50, 0.72], "sweet": [0.10, 0.28], "sour": [0.14, 0.34], "spicy": [0.55, 0.82], "fermented": [0.50, 0.78], "maillard": [0.24, 0.55]}
+    },
+    "yuxiang": {
+      "name_zh": "鱼香", "standard_status": "draft_reference",
+      "source": "川菜鱼香味糖醋比 1:1 与泡椒/葱姜蒜比例整理",
+      "ingredients_g": {"泡椒": 22, "糖": 18, "醋": 18, "生抽": 12, "蒜": 8, "姜": 5, "葱": 8, "淀粉": 5, "食用油": 14},
+      "sauce_ratio": {"pickled_chili": 0.34, "sugar": 0.24, "vinegar": 0.24, "soy": 0.18},
+      "sugar_acid_ratio": [1.0, 1.0],
+      "salt_pct_target": 1.2,
+      "sodium_mg_per_serving": 1350,
+      "tolerance": 0.22,
+      "sensory_ranges": {"salty": [0.48, 0.70], "sweet": [0.44, 0.68], "sour": [0.46, 0.70], "spicy": [0.36, 0.60], "fermented": [0.48, 0.74], "aromatic": [0.68, 0.92]}
+    },
+    "gongbao": {
+      "name_zh": "宫保荔枝味", "standard_status": "draft_reference",
+      "source": "川菜宫保荔枝味糖醋比 1:1 与糊辣比例整理",
+      "ingredients_g": {"干辣椒": 6, "花椒": 2, "糖": 16, "醋": 16, "生抽": 12, "料酒": 10, "花生米": 20, "淀粉": 4, "食用油": 16},
+      "sauce_ratio": {"sugar": 0.30, "vinegar": 0.30, "soy": 0.22, "wine": 0.18},
+      "sugar_acid_ratio": [1.0, 1.0],
+      "salt_pct_target": 1.2,
+      "sodium_mg_per_serving": 1400,
+      "tolerance": 0.22,
+      "sensory_ranges": {"salty": [0.44, 0.68], "sweet": [0.46, 0.70], "sour": [0.42, 0.66], "spicy": [0.48, 0.76], "numbing": [0.38, 0.66], "maillard": [0.46, 0.78]}
+    },
+    "mala": {
+      "name_zh": "麻辣", "standard_status": "draft_reference",
+      "source": "川菜豆瓣/辣椒/花椒配比整理",
+      "ingredients_g": {"豆瓣酱": 22, "干辣椒": 8, "花椒": 5, "蒜": 6, "食用油": 18},
+      "sauce_ratio": {"douban": 0.45, "chili": 0.30, "sichuan_pepper": 0.25},
+      "sugar_acid_ratio": [1.0, 0.15],
+      "salt_pct_target": 1.6,
+      "sodium_mg_per_serving": 1600,
+      "tolerance": 0.25,
+      "sensory_ranges": {"salty": [0.56, 0.82], "spicy": [0.72, 0.96], "numbing": [0.66, 0.94], "fermented": [0.58, 0.88], "aromatic": [0.60, 0.90]}
+    },
+    "tangcu": {
+      "name_zh": "糖醋", "standard_status": "draft_reference",
+      "source": "糖醋汁糖:醋≈1.14:1 与老抽上色配比整理",
+      "ingredients_g": {"糖": 28, "醋": 24, "生抽": 8, "淀粉": 6, "食用油": 20},
+      "sauce_ratio": {"sugar": 0.48, "vinegar": 0.42, "soy": 0.10},
+      "sugar_acid_ratio": [1.14, 1.0],
+      "salt_pct_target": 0.8,
+      "sodium_mg_per_serving": 950,
+      "tolerance": 0.20,
+      "sensory_ranges": {"sweet": [0.68, 0.94], "sour": [0.62, 0.88], "salty": [0.22, 0.46], "maillard": [0.42, 0.74], "gloss": [0.66, 0.90]}
+    },
+    "qingchao": {
+      "name_zh": "清炒本味", "standard_status": "draft_reference",
+      "source": "清炒菜少盐本味配比整理",
+      "ingredients_g": {"盐": 1.2, "生抽": 4, "料酒": 4, "蒜": 4, "食用油": 10},
+      "sauce_ratio": {"salt": 0.60, "soy": 0.20, "wine": 0.20},
+      "sugar_acid_ratio": [1.0, 0.05],
+      "salt_pct_target": 0.6,
+      "sodium_mg_per_serving": 620,
+      "tolerance": 0.25,
+      "sensory_ranges": {"salty": [0.26, 0.50], "umami": [0.34, 0.60], "sweet": [0.12, 0.34], "maillard": [0.08, 0.30], "aromatic": [0.34, 0.62]}
+    },
+    "jiangxiang": {
+      "name_zh": "酱香", "standard_status": "draft_reference",
+      "source": "酱爆/酱香炒菜甜面酱与生抽配比整理",
+      "ingredients_g": {"甜面酱": 25, "生抽": 10, "糖": 8, "葱": 6, "姜": 4, "食用油": 12},
+      "sauce_ratio": {"soy_paste": 0.55, "soy": 0.25, "sugar": 0.20},
+      "sugar_acid_ratio": [1.0, 0.10],
+      "salt_pct_target": 1.5,
+      "sodium_mg_per_serving": 1500,
+      "tolerance": 0.25,
+      "sensory_ranges": {"salty": [0.54, 0.78], "umami": [0.56, 0.84], "sweet": [0.18, 0.40], "fermented": [0.36, 0.62], "maillard": [0.56, 0.88]}
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "version": "0.1.0",
+  "note": "复合味型模板：由常见菜谱计量比例抽象出的目标轮廓，属 v0.1 经验模板，待实测标准化",
+  "templates": {
+    "duojiao": {
+      "name_zh": "剁椒鲜辣",
+      "description": "咸鲜主导、发酵辣香与蒜香叠加，色泽红亮带白",
+      "target_taste": {"salty": 0.72, "umami": 0.62, "sweet": 0.18, "sour": 0.24, "bitter": 0.02, "spicy": 0.68, "numbing": 0.02},
+      "target_aroma": {"aromatic": 0.72, "maillard": 0.38, "fermented": 0.66, "volatile": 0.55},
+      "target_color": [58.0, 18.0, 18.0],
+      "target_gloss": 0.55,
+      "maillard_target": 0.38,
+      "weights": [0.25, 0.30, 0.45],
+      "sauce_hint": {"kind": "duojiao", "ratio": {"duojiao": 0.55, "soy": 0.10, "sugar": 0.12}},
+      "finish_hint": "scallion"
+    },
+    "yuxiang": {
+      "name_zh": "鱼香",
+      "description": "咸甜酸辣兼备、葱姜蒜香突出，泡椒发酵香，薄芡挂味",
+      "target_taste": {"salty": 0.60, "umami": 0.58, "sweet": 0.56, "sour": 0.58, "bitter": 0.02, "spicy": 0.48, "numbing": 0.0},
+      "target_aroma": {"aromatic": 0.82, "maillard": 0.32, "fermented": 0.62, "volatile": 0.60},
+      "target_color": [52.0, 22.0, 20.0],
+      "target_gloss": 0.62,
+      "maillard_target": 0.32,
+      "weights": [0.22, 0.30, 0.48],
+      "sauce_hint": {"kind": "yuxiang", "ratio": {"pickled_chili": 0.34, "sugar": 0.24, "vinegar": 0.24, "soy": 0.18}},
+      "finish_hint": "scallion"
+    },
+    "gongbao": {
+      "name_zh": "宫保荔枝味",
+      "description": "糊辣荔枝味，糖醋比接近 1:1，干辣椒花椒炝锅，花生酥香",
+      "target_taste": {"salty": 0.56, "umami": 0.54, "sweet": 0.58, "sour": 0.54, "bitter": 0.06, "spicy": 0.62, "numbing": 0.52},
+      "target_aroma": {"aromatic": 0.78, "maillard": 0.62, "fermented": 0.16, "volatile": 0.70},
+      "target_color": [46.0, 20.0, 18.0],
+      "target_gloss": 0.58,
+      "maillard_target": 0.62,
+      "weights": [0.24, 0.32, 0.44],
+      "sauce_hint": {"kind": "gongbao", "ratio": {"sugar": 0.30, "vinegar": 0.30, "soy": 0.22, "wine": 0.18}},
+      "finish_hint": "peanut"
+    },
+    "mala": {
+      "name_zh": "麻辣",
+      "description": "麻味与辣味双主导，豆瓣酱香与花椒挥发香厚实",
+      "target_taste": {"salty": 0.70, "umami": 0.58, "sweet": 0.12, "sour": 0.10, "bitter": 0.05, "spicy": 0.88, "numbing": 0.82},
+      "target_aroma": {"aromatic": 0.76, "maillard": 0.42, "fermented": 0.74, "volatile": 0.78},
+      "target_color": [42.0, 26.0, 20.0],
+      "target_gloss": 0.60,
+      "maillard_target": 0.42,
+      "weights": [0.20, 0.32, 0.48],
+      "sauce_hint": {"kind": "mala", "ratio": {"douban": 0.45, "chili": 0.30, "sichuan_pepper": 0.25}},
+      "finish_hint": "sichuan_pepper_oil"
+    },
+    "tangcu": {
+      "name_zh": "糖醋",
+      "description": "酸甜主导、色泽红亮、fried 外壳挂汁",
+      "target_taste": {"salty": 0.34, "umami": 0.30, "sweet": 0.82, "sour": 0.76, "bitter": 0.0, "spicy": 0.0, "numbing": 0.0},
+      "target_aroma": {"aromatic": 0.52, "maillard": 0.58, "fermented": 0.10, "volatile": 0.44},
+      "target_color": [48.0, 24.0, 22.0],
+      "target_gloss": 0.78,
+      "maillard_target": 0.58,
+      "weights": [0.30, 0.26, 0.44],
+      "sauce_hint": {"kind": "tangcu", "ratio": {"sugar": 0.48, "vinegar": 0.42, "soy": 0.10}},
+      "finish_hint": "sesame"
+    },
+    "qingchao": {
+      "name_zh": "清炒本味",
+      "description": "突出食材本味，清鲜脆嫩，少调料高光泽",
+      "target_taste": {"salty": 0.38, "umami": 0.46, "sweet": 0.22, "sour": 0.02, "bitter": 0.02, "spicy": 0.0, "numbing": 0.0},
+      "target_aroma": {"aromatic": 0.48, "maillard": 0.18, "fermented": 0.0, "volatile": 0.34},
+      "target_color": [58.0, -16.0, 22.0],
+      "target_gloss": 0.52,
+      "maillard_target": 0.18,
+      "weights": [0.30, 0.28, 0.42],
+      "sauce_hint": {"kind": "light", "ratio": {"salt": 0.6, "soy": 0.2, "wine": 0.2}},
+      "finish_hint": "sesame_oil"
+    },
+    "jiangxiang": {
+      "name_zh": "酱香",
+      "description": "酱香浓郁、甜咸平衡、美拉德焦香明显",
+      "target_taste": {"salty": 0.66, "umami": 0.70, "sweet": 0.28, "sour": 0.04, "bitter": 0.04, "spicy": 0.0, "numbing": 0.0},
+      "target_aroma": {"aromatic": 0.62, "maillard": 0.74, "fermented": 0.48, "volatile": 0.42},
+      "target_color": [42.0, 14.0, 16.0],
+      "target_gloss": 0.66,
+      "maillard_target": 0.74,
+      "weights": [0.24, 0.32, 0.44],
+      "sauce_hint": {"kind": "soy_paste", "ratio": {"soy_paste": 0.55, "soy": 0.25, "sugar": 0.20}},
+      "finish_hint": "scallion"
+    }
+  }
+}

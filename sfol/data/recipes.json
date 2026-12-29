@@ -1,0 +1,160 @@
+{
+  "version": "0.1.0",
+  "note": "种子菜谱库，用于模式 A/B 生成与新颖度基线；均为已有常见菜，不含待生成的新菜",
+  "recipes": [
+    {
+      "id": "green_pepper_egg",
+      "name_zh": "青椒炒蛋",
+      "ingredients": ["green_pepper", "egg"],
+      "template": "qingchao",
+      "calls": [
+        {"symbol": "Slice", "ingredients": ["green_pepper"], "params": {"thickness_mm": 5.0}},
+        {"symbol": "Beat", "ingredients": ["egg"], "params": {"duration_s": 20.0}},
+        {"symbol": "Base", "ingredients": ["egg"], "params": {"salt": 0.35, "soy": 0.0, "wine": 0.0}},
+        {"symbol": "Aromatics", "ingredients": [], "params": {"kinds": ["scallion"], "temp_c": 165.0, "duration_s": 10.0}},
+        {"symbol": "StirFry_high", "ingredients": ["egg"], "params": {"temp_c": 185.0, "duration_s": 35.0, "toss_hz": 1.5}},
+        {"symbol": "StirFry_high", "ingredients": ["green_pepper"], "params": {"temp_c": 190.0, "duration_s": 45.0, "toss_hz": 1.2}},
+        {"symbol": "Sauce", "ingredients": [], "params": {"kind": "light", "ratio": {"salt": 0.5, "soy": 0.3}}},
+        {"symbol": "Finish", "ingredients": [], "params": {"kind": "sesame_oil"}}
+      ]
+    },
+    {
+      "id": "duojiao_fried_tofu",
+      "name_zh": "剁椒煎豆腐",
+      "ingredients": ["firm_tofu", "duojiao"],
+      "template": "duojiao",
+      "calls": [
+        {"symbol": "Slice", "ingredients": ["firm_tofu"], "params": {"thickness_mm": 10.0}},
+        {"symbol": "Aromatics", "ingredients": [], "params": {"kinds": ["garlic"], "temp_c": 165.0, "duration_s": 12.0}},
+        {"symbol": "PanFry", "ingredients": ["firm_tofu"], "params": {"temp_c": 180.0, "duration_s": 120.0, "contact": "bottom"}},
+        {"symbol": "Sauce", "ingredients": [], "params": {"kind": "duojiao", "ratio": {"duojiao": 0.65, "soy": 0.15, "sugar": 0.10}}},
+        {"symbol": "Thicken", "ingredients": [], "params": {"starch_pct": 1.0, "temp_c": 100.0}},
+        {"symbol": "Finish", "ingredients": [], "params": {"kind": "scallion"}}
+      ]
+    },
+    {
+      "id": "slide_pork",
+      "name_zh": "滑炒肉片",
+      "ingredients": ["pork"],
+      "template": "qingchao",
+      "calls": [
+        {"symbol": "Slice", "ingredients": ["pork"], "params": {"thickness_mm": 3.0}},
+        {"symbol": "Marinate", "ingredients": ["pork"], "params": {"salt_pct": 1.0, "starch_pct": 2.0, "time_min": 5.0, "tenderizer": false}},
+        {"symbol": "Coat", "ingredients": ["pork"], "params": {"starch_pct": 2.0, "egg": false, "oil": true}},
+        {"symbol": "Aromatics", "ingredients": [], "params": {"kinds": ["scallion", "ginger"], "temp_c": 150.0, "duration_s": 12.0}},
+        {"symbol": "StirFry_slide", "ingredients": ["pork"], "params": {"temp_c": 150.0, "duration_s": 90.0}},
+        {"symbol": "Sauce", "ingredients": [], "params": {"kind": "soy_paste", "ratio": {"soy": 0.6, "sugar": 0.2, "wine": 0.2}}},
+        {"symbol": "OilFinish", "ingredients": [], "params": {"oil_type": "sesame", "amount": 0.15}}
+      ]
+    },
+    {
+      "id": "yuxiang_pork",
+      "name_zh": "鱼香肉丝",
+      "ingredients": ["pork", "green_pepper", "mushroom"],
+      "template": "yuxiang",
+      "calls": [
+        {"symbol": "Slice", "ingredients": ["pork"], "params": {"thickness_mm": 3.0}},
+        {"symbol": "Slice", "ingredients": ["green_pepper"], "params": {"thickness_mm": 4.0}},
+        {"symbol": "Slice", "ingredients": ["mushroom"], "params": {"thickness_mm": 4.0}},
+        {"symbol": "Marinate", "ingredients": ["pork"], "params": {"salt_pct": 0.8, "starch_pct": 2.0, "time_min": 5.0, "tenderizer": false}},
+        {"symbol": "Aromatics", "ingredients": [], "params": {"kinds": ["garlic", "ginger", "scallion"], "temp_c": 175.0, "duration_s": 12.0}},
+        {"symbol": "StirFry_slide", "ingredients": ["pork"], "params": {"temp_c": 155.0, "duration_s": 80.0}},
+        {"symbol": "StirFry_high", "ingredients": ["green_pepper", "mushroom"], "params": {"temp_c": 195.0, "duration_s": 55.0, "toss_hz": 1.5}},
+        {"symbol": "Sauce", "ingredients": [], "params": {"kind": "yuxiang", "ratio": {"pickled_chili": 0.34, "sugar": 0.24, "vinegar": 0.24, "soy": 0.18}}},
+        {"symbol": "Thicken", "ingredients": [], "params": {"starch_pct": 1.2, "temp_c": 100.0}},
+        {"symbol": "Finish", "ingredients": [], "params": {"kind": "scallion"}}
+      ]
+    },
+    {
+      "id": "gongbao_chicken",
+      "name_zh": "宫保鸡丁",
+      "ingredients": ["chicken", "peanut"],
+      "template": "gongbao",
+      "calls": [
+        {"symbol": "Dice", "ingredients": ["chicken"], "params": {"size_mm": 12.0}},
+        {"symbol": "Marinate", "ingredients": ["chicken"], "params": {"salt_pct": 0.8, "starch_pct": 2.0, "time_min": 8.0, "tenderizer": false}},
+        {"symbol": "Aromatics", "ingredients": [], "params": {"kinds": ["dried_chili", "sichuan_pepper"], "temp_c": 160.0, "duration_s": 14.0}},
+        {"symbol": "StirFry_high", "ingredients": ["chicken"], "params": {"temp_c": 190.0, "duration_s": 75.0, "toss_hz": 1.6}},
+        {"symbol": "Sauce", "ingredients": [], "params": {"kind": "gongbao", "ratio": {"sugar": 0.30, "vinegar": 0.30, "soy": 0.22, "wine": 0.18}}},
+        {"symbol": "Thicken", "ingredients": [], "params": {"starch_pct": 0.9, "temp_c": 100.0}},
+        {"symbol": "Finish", "ingredients": [], "params": {"kind": "scallion"}},
+        {"symbol": "DustFinish", "ingredients": [], "params": {"kind": "peanut"}}
+      ]
+    },
+    {
+      "id": "mapo_tofu",
+      "name_zh": "麻婆豆腐",
+      "ingredients": ["tofu", "beef"],
+      "template": "mala",
+      "calls": [
+        {"symbol": "Dice", "ingredients": ["tofu"], "params": {"size_mm": 15.0}},
+        {"symbol": "Blanch", "ingredients": ["tofu"], "params": {"temp_c": 95.0, "duration_s": 40.0}},
+        {"symbol": "Dice", "ingredients": ["beef"], "params": {"size_mm": 4.0}},
+        {"symbol": "Aromatics", "ingredients": [], "params": {"kinds": ["douban", "sichuan_pepper"], "temp_c": 160.0, "duration_s": 15.0}},
+        {"symbol": "StirFry_dry", "ingredients": ["beef"], "params": {"temp_c": 185.0, "duration_s": 70.0}},
+        {"symbol": "StirFry_high", "ingredients": ["tofu"], "params": {"temp_c": 150.0, "duration_s": 90.0, "toss_hz": 0.5}},
+        {"symbol": "Sauce", "ingredients": [], "params": {"kind": "mala", "ratio": {"douban": 0.45, "chili": 0.30, "sichuan_pepper": 0.25}}},
+        {"symbol": "Thicken", "ingredients": [], "params": {"starch_pct": 1.5, "temp_c": 100.0}},
+        {"symbol": "Finish", "ingredients": [], "params": {"kind": "sichuan_pepper_oil"}}
+      ]
+    },
+    {
+      "id": "sweet_sour_pork",
+      "name_zh": "糖醋里脊",
+      "ingredients": ["pork"],
+      "template": "tangcu",
+      "calls": [
+        {"symbol": "Slice", "ingredients": ["pork"], "params": {"thickness_mm": 10.0}},
+        {"symbol": "Marinate", "ingredients": ["pork"], "params": {"salt_pct": 0.6, "starch_pct": 0.0, "time_min": 5.0, "tenderizer": false}},
+        {"symbol": "Dust", "ingredients": ["pork"], "params": {"starch_pct": 8.0}},
+        {"symbol": "DoubleFry", "ingredients": ["pork"], "params": {"t1_c": 165.0, "t1_s": 90.0, "t2_c": 195.0, "t2_s": 35.0}},
+        {"symbol": "Sauce", "ingredients": [], "params": {"kind": "tangcu", "ratio": {"sugar": 0.48, "vinegar": 0.42, "soy": 0.10}}},
+        {"symbol": "Finish", "ingredients": [], "params": {"kind": "sesame"}}
+      ]
+    },
+    {
+      "id": "dry_bean",
+      "name_zh": "干煸四季豆",
+      "ingredients": ["green_bean", "pork_belly"],
+      "template": "mala",
+      "calls": [
+        {"symbol": "Blanch", "ingredients": ["green_bean"], "params": {"temp_c": 98.0, "duration_s": 60.0}},
+        {"symbol": "Slice", "ingredients": ["pork_belly"], "params": {"thickness_mm": 4.0}},
+        {"symbol": "Aromatics", "ingredients": [], "params": {"kinds": ["garlic", "dried_chili"], "temp_c": 165.0, "duration_s": 12.0}},
+        {"symbol": "StirFry_dry", "ingredients": ["green_bean"], "params": {"temp_c": 175.0, "duration_s": 180.0}},
+        {"symbol": "StirFry_dry", "ingredients": ["pork_belly"], "params": {"temp_c": 185.0, "duration_s": 60.0}},
+        {"symbol": "Sauce", "ingredients": [], "params": {"kind": "light", "ratio": {"soy": 0.5, "salt": 0.3}}},
+        {"symbol": "DustFinish", "ingredients": [], "params": {"kind": "sesame"}}
+      ]
+    },
+    {
+      "id": "garlic_bok_choy",
+      "name_zh": "蒜蓉上海青",
+      "ingredients": ["bok_choy"],
+      "template": "qingchao",
+      "calls": [
+        {"symbol": "Blanch", "ingredients": ["bok_choy"], "params": {"temp_c": 96.0, "duration_s": 25.0}},
+        {"symbol": "Aromatics", "ingredients": [], "params": {"kinds": ["garlic"], "temp_c": 160.0, "duration_s": 10.0}},
+        {"symbol": "StirFry_high", "ingredients": ["bok_choy"], "params": {"temp_c": 195.0, "duration_s": 40.0, "toss_hz": 1.8}},
+        {"symbol": "Sauce", "ingredients": [], "params": {"kind": "light", "ratio": {"salt": 0.7, "soy": 0.15}}},
+        {"symbol": "OilFinish", "ingredients": [], "params": {"oil_type": "sesame", "amount": 0.12}}
+      ]
+    },
+    {
+      "id": "yuxiang_eggplant",
+      "name_zh": "鱼香茄子",
+      "ingredients": ["eggplant", "pork_belly"],
+      "template": "yuxiang",
+      "calls": [
+        {"symbol": "Slice", "ingredients": ["eggplant"], "params": {"thickness_mm": 12.0}},
+        {"symbol": "Dust", "ingredients": ["eggplant"], "params": {"starch_pct": 4.0}},
+        {"symbol": "Aromatics", "ingredients": [], "params": {"kinds": ["garlic", "ginger"], "temp_c": 170.0, "duration_s": 12.0}},
+        {"symbol": "StirFry_high", "ingredients": ["eggplant"], "params": {"temp_c": 190.0, "duration_s": 120.0, "toss_hz": 0.8}},
+        {"symbol": "StirFry_dry", "ingredients": ["pork_belly"], "params": {"temp_c": 185.0, "duration_s": 50.0}},
+        {"symbol": "Sauce", "ingredients": [], "params": {"kind": "yuxiang", "ratio": {"pickled_chili": 0.34, "sugar": 0.24, "vinegar": 0.24, "soy": 0.18}}},
+        {"symbol": "Thicken", "ingredients": [], "params": {"starch_pct": 1.0, "temp_c": 100.0}},
+        {"symbol": "Finish", "ingredients": [], "params": {"kind": "scallion"}}
+      ]
+    }
+  ]
+}

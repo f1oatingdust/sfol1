@@ -1,0 +1,112 @@
+# SFOL v0.2 · 炒菜学算子库
+
+把「炒」建模为可控状态变换：`s₀ ── P ∘ C ∘ S ∘ M ──> s_final ── 𝓔 ──> Score`。
+
+核心引擎为纯 Python 3.11 标准库实现，HTTP 层使用 FastAPI，工作台为原生 HTML/CSS/JS。
+
+## 快速启动
+
+```bash
+# 解压 zip 后进入目录（或直接在本仓库目录执行）
+cd sfol
+python3.11 -m pip install -r requirements.txt  # 首次运行安装 fastapi / uvicorn / pytest / httpx
+bash start.sh                                    # 一键启动（等价于 uvicorn sfol.api:app）
+# 或手动：python3.11 -m uvicorn sfol.api:app --host 0.0.0.0 --port 8000
+# 打开 http://localhost:8000 （或 http://127.0.0.1:8000）
+```
+
+提示：后台服务在沙箱长时间休眠后可能退出；页面提示「引擎未连接」时，重新执行 `bash start.sh` 即可恢复。
+
+CLI 最小示例（生成「剁椒滑肉豆腐」并输出归因）：
+
+```bash
+python3.11 scripts/demo.py
+```
+
+运行测试：
+
+```bash
+python3.11 -m pytest -q
+```
+
+## v0.2 新增能力
+
+| 模块 | 能力 | 诚实边界 |
+|---|---|---|
+| `sfol/assays.py` | 18 种食材水分/蛋白质/脂肪/碳水/钠与参考份量；水分一致性校验；实测水分锚定；`/api/assays/import` 导入真实批次数据 | 内置条目为文献区间 `literature` 或估算 `estimated`，非实验室实测 `measured` |
+| `sfol/calibration.py` | 可插拔动力学 profile；`/api/calibration/select` 切换；`/api/calibration/fit` 从观测样本最小二乘拟合 `k0`/`Q10` 并注册 | 默认 `v0.1_baseline` 保留机理先验；`v0.2_sensitivity` 明示为灵敏度情景 |
+| `sfol/standards.py` | 7 种味型标准配比（主料 200g 基准）、糖酸比、单份钠目标、感官区间与偏离检测 | `standard_status=draft_reference`，尚未经感官盲测标准化 |
+| `sfol/nutrition.py` | 单份钠/脂肪/热量估算、4 档饮食预设、偏好权重、低钠/低脂软扣分与严格剪枝、定向营养修复 | 营养值为基于文献库与算子参数的估算，非实验室实测 |
+
+使用示例：
+
+```bash
+# 低钠严格剪枝生成（钠 ≤ 600mg/份）
+curl -s -X POST http://127.0.0.1:8000/api/generate \
+  -H 'Content-Type: application/json' \
+  -d '{"core_ingredients":["bok_choy","egg"],"template":"qingchao","profile":{"diet":"low_sodium","strict_nutrition":true}}'
+
+# 用观测样本拟合美拉德 k0 / Q10（线性化最小二乘）
+curl -s -X POST http://127.0.0.1:8000/api/calibration/fit \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"lab_batch_01","samples":[{"mode":"high","temp_c":160,"duration_s":40,"thickness_mm":8,"water":0.72,"observed_maillard":0.03},...]}'
+```
+
+## 目录结构
+
+```
+sfol/
+├── ARCHITECTURE.md          # 架构设计、模块边界、数据模型、API 契约、权衡与边界
+├── pyproject.toml
+├── sfol/
+│   ├── state.py             # 状态向量 / 风味向量 / LAB / 数据加载
+│   ├── assays.py            # 食材实测/文献库与水分锚定（v0.2）
+│   ├── calibration.py       # 动力学 profile 与观测拟合（v0.2）
+│   ├── standards.py         # 味型标准比例与偏离检测（v0.2）
+│   ├── nutrition.py         # 个体化权重与低钠/低脂约束（v0.2）
+│   ├── operators/           # P/C/S/M 算子实现与唯一注册表（20 个算子）
+│   ├── data/                # 食材/检测/标定/味型/标准/菜谱 JSON 库
+│   ├── engine.py            # 算子链执行、状态轨迹与单步差分
+│   ├── constraints.py       # 三条硬约束剪枝
+│   ├── scoring.py           # 色香味三通道评分、归因、新颖度、营养诊断
+│   ├── generation.py        # 变异 / 杂交 / 风味编辑 + 定向迭代修复
+│   └── api.py               # FastAPI 接口与静态工作台托管
+├── web/                     # 工业实用风格交互工作台
+├── scripts/demo.py          # CLI 示例
+└── tests/                   # 单元、集成与 API 测试
+```
+
+## API 一览
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/health` | 健康检查、版本、算子/食材/标准数量与活动标定 |
+| GET | `/api/ingredients` | 食材初始状态库 |
+| GET | `/api/operators` | 算子目录与参数 |
+| GET | `/api/templates` | 味型模板库 |
+| GET | `/api/recipes` | 种子菜谱库 |
+| GET | `/api/assays` | 食材实测/文献库、水分校验与来源统计 |
+| POST | `/api/assays/import` | 导入真实批次检测数据（内存覆盖） |
+| GET | `/api/calibration` | 动力学标定 profile 清单 |
+| POST | `/api/calibration/select` | 切换活动标定 profile |
+| POST | `/api/calibration/fit` | 观测样本拟合新标定 profile |
+| GET | `/api/standards` | 味型标准化比例与感官区间 |
+| GET | `/api/profile/defaults` | 个体化饮食预设与营养折算说明 |
+| POST | `/api/evaluate` | 执行算子链并输出评分、轨迹、归因、诊断、营养 |
+| POST | `/api/generate` | 生成、剪枝、评分、修复后的新菜候选 |
+| POST | `/api/project` | 把食材与算子链投影成从头到尾的自然语言制作流程（工作台下拉选择内置菜谱即自动生成） |
+| GET | `/api/demo` | 最小示例「剁椒滑肉豆腐」初稿 vs 修复对比 |
+
+## 前端设计定调
+
+- **方向**：工业实用 Industrial / utilitarian —— 灶台计算实验台，高密度、等宽数字、发丝边框、角标括号。
+- **字体**：`Bebas Neue`（展示字） + `IBM Plex Mono`（数据/算子） + `Noto Sans SC`（中文正文）。
+- **配色**：暖近黑 `#100f0d` 主导，炭火橙 `#ff6b2c` 单一强调色；色/香/味/新颖度采用独立数据系列色。
+- **记忆点**：横向「灶台算子链轨道」，点击任一节点查看该步对每个食材的熟度、水分、美拉德、光泽差分；v0.2 新增个体化配置、营养读数与标定溯源区。
+- **动效**：一次编排入场序列（80ms 错峰）+ 评分条缓动；`prefers-reduced-motion: reduce` 下全部关闭。
+
+## 已知限制
+
+- 速率常数、味型比例、食材初始状态均为**显式标注来源的近似/文献值**，未标为 `measured` 的条目不可作为实验室实测宣称；通过导入与拟合接口可接入真实数据。
+- 营养估算基于文献库与算子参数（用油/调料折算），非实验室化学检测；`cooking_oil_scale` 公开可配置。
+- 新颖度基于内置 10 道种子菜谱计算，扩展菜谱库后数值会变化。

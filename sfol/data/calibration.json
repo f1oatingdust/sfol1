@@ -1,0 +1,69 @@
+{
+  "version": "0.2.0",
+  "note": "算子动力学标定库。v0.1_baseline 保留与 v0.1 完全一致的机理先验参数；v0.2_sensitivity 为灵敏度情景；真实批次标定请通过 POST /api/calibration/fit 由观测数据拟合生成，本库不把先验参数伪装成实测。",
+  "default": "v0.1_baseline",
+  "profiles": {
+    "v0.1_baseline": {
+      "name_zh": "v0.1 机理先验基线",
+      "source_type": "literature_prior",
+      "reference": "Arrhenius Q10≈2 美拉德近似、蒸发潜热冷却、T_cook ∝ thickness² 传热近似",
+      "calibration_date": null,
+      "sample_count": 0,
+      "fit_metrics": null,
+      "dt_s": 0.25,
+      "maillard": {"k0": 0.0032, "ref_c": 160.0, "q10": 2.0},
+      "done": {"ref_c_span": 22.0, "water_relief": 0.15, "saturation": 0.55},
+      "water": {"k0": 0.0020, "ref_c": 100.0, "span_c": 70.0, "base_ratio": 0.25},
+      "burnt": {"k0": 0.0009, "ref_c": 195.0, "q10": 2.0},
+      "thermal": {
+        "cooling_coeff": 38.0,
+        "oil_cooling_relief": 0.40,
+        "oil_shield_coeff": 0.55,
+        "thickness_ref_mm": 8.0,
+        "thickness_exponent": 2.0,
+        "thickness_factor_lo": 0.55,
+        "thickness_factor_hi": 3.0,
+        "contact_pan_penalty": 1.5
+      },
+      "modes": {
+        "high": {"done_k": 0.012, "done_ref": 190.0, "maillard": 1.30, "water": 1.00, "burnt": 1.00, "harden": 0.20},
+        "slide": {"done_k": 0.0075, "done_ref": 150.0, "maillard": 0.25, "water": 0.35, "burnt": 0.20, "harden": -0.30},
+        "dry": {"done_k": 0.006, "done_ref": 175.0, "maillard": 0.90, "water": 1.90, "burnt": 1.25, "harden": 0.85},
+        "pan": {"done_k": 0.0065, "done_ref": 180.0, "maillard": 2.40, "water": 1.05, "burnt": 1.20, "harden": 0.65},
+        "fry1": {"done_k": 0.016, "done_ref": 165.0, "maillard": 0.80, "water": 0.85, "burnt": 0.35, "harden": 0.45},
+        "fry2": {"done_k": 0.0015, "done_ref": 195.0, "maillard": 1.80, "water": 1.40, "burnt": 1.35, "harden": 1.30}
+      }
+    },
+    "v0.2_sensitivity": {
+      "name_zh": "v0.2 高温敏感情景（灵敏度分析）",
+      "source_type": "sensitivity_scenario",
+      "reference": "在 v0.1 基线上将美拉德 Q10 调至 2.25，用于演示标定参数可插拔与灵敏度分析；非实测标定",
+      "calibration_date": null,
+      "sample_count": 0,
+      "fit_metrics": null,
+      "dt_s": 0.25,
+      "maillard": {"k0": 0.0032, "ref_c": 160.0, "q10": 2.25},
+      "done": {"ref_c_span": 22.0, "water_relief": 0.15, "saturation": 0.55},
+      "water": {"k0": 0.0020, "ref_c": 100.0, "span_c": 70.0, "base_ratio": 0.25},
+      "burnt": {"k0": 0.0009, "ref_c": 195.0, "q10": 2.0},
+      "thermal": {
+        "cooling_coeff": 38.0,
+        "oil_cooling_relief": 0.40,
+        "oil_shield_coeff": 0.55,
+        "thickness_ref_mm": 8.0,
+        "thickness_exponent": 2.0,
+        "thickness_factor_lo": 0.55,
+        "thickness_factor_hi": 3.0,
+        "contact_pan_penalty": 1.5
+      },
+      "modes": {
+        "high": {"done_k": 0.012, "done_ref": 190.0, "maillard": 1.30, "water": 1.00, "burnt": 1.00, "harden": 0.20},
+        "slide": {"done_k": 0.0075, "done_ref": 150.0, "maillard": 0.25, "water": 0.35, "burnt": 0.20, "harden": -0.30},
+        "dry": {"done_k": 0.006, "done_ref": 175.0, "maillard": 0.90, "water": 1.90, "burnt": 1.25, "harden": 0.85},
+        "pan": {"done_k": 0.0065, "done_ref": 180.0, "maillard": 2.40, "water": 1.05, "burnt": 1.20, "harden": 0.65},
+        "fry1": {"done_k": 0.016, "done_ref": 165.0, "maillard": 0.80, "water": 0.85, "burnt": 0.35, "harden": 0.45},
+        "fry2": {"done_k": 0.0015, "done_ref": 195.0, "maillard": 1.80, "water": 1.40, "burnt": 1.35, "harden": 1.30}
+      }
+    }
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "version": "0.2.0",
+  "note": "食材状态实测/文献库：水分、宏量营养素与钠含量按每 100g 可食部记录，来源类型明确区分 literature / estimated / measured；本文件为文献区间锚定的参考库，未标记为实测批次的条目不可作为实验室实测宣称。",
+  "units": {"moisture": "percent", "protein_fat_carb": "g/100g", "sodium": "mg/100g", "serving": "g"},
+  "items": {
+    "tofu": {
+      "name_zh": "嫩豆腐", "source_type": "literature", "reference": "中国食物成分表(第6版) 豆腐(嫩) 含水率与宏量营养素区间",
+      "batch_id": null, "measured_at": null, "serving_g": 180,
+      "moisture_pct": 86.0, "moisture_range": [85.0, 88.0], "uncertainty_pct": 1.5, "confidence": "high",
+      "protein_g": 8.1, "fat_g": 0.3, "carb_g": 2.5, "sodium_mg": 7.0,
+      "lab_range": [[86.0, -2.0, 3.0], [90.0, 0.0, 6.0]]
+    },
+    "firm_tofu": {
+      "name_zh": "老豆腐", "source_type": "literature", "reference": "中国食物成分表(第6版) 豆腐(北/老) 区间",
+      "batch_id": null, "measured_at": null, "serving_g": 180,
+      "moisture_pct": 78.0, "moisture_range": [76.0, 80.0], "uncertainty_pct": 2.0, "confidence": "high",
+      "protein_g": 12.2, "fat_g": 4.8, "carb_g": 2.0, "sodium_mg": 8.0,
+      "lab_range": [[82.0, -2.0, 4.0], [88.0, 0.0, 8.0]]
+    },
+    "pork": {
+      "name_zh": "猪里脊", "source_type": "literature", "reference": "中国食物成分表(第6版) 猪肉(里脊) 区间",
+      "batch_id": null, "measured_at": null, "serving_g": 120,
+      "moisture_pct": 72.0, "moisture_range": [70.0, 74.0], "uncertainty_pct": 2.0, "confidence": "high",
+      "protein_g": 20.3, "fat_g": 6.2, "carb_g": 0.6, "sodium_mg": 57.0,
+      "lab_range": [[50.0, 10.0, 8.0], [58.0, 14.0, 12.0]]
+    },
+    "pork_belly": {
+      "name_zh": "五花肉", "source_type": "literature", "reference": "中国食物成分表(第6版) 猪肉(五花) 区间",
+      "batch_id": null, "measured_at": null, "serving_g": 120,
+      "moisture_pct": 56.0, "moisture_range": [52.0, 60.0], "uncertainty_pct": 3.0, "confidence": "medium",
+      "protein_g": 13.6, "fat_g": 30.0, "carb_g": 0.2, "sodium_mg": 59.0,
+      "lab_range": [[51.0, 11.0, 9.0], [59.0, 15.0, 13.0]]
+    },
+    "beef": {
+      "name_zh": "牛里脊", "source_type": "literature", "reference": "中国食物成分表(第6版) 牛肉(瘦) 区间",
+      "batch_id": null, "measured_at": null, "serving_g": 120,
+      "moisture_pct": 70.0, "moisture_range": [68.0, 72.0], "uncertainty_pct": 2.0, "confidence": "high",
+      "protein_g": 22.2, "fat_g": 5.0, "carb_g": 0.5, "sodium_mg": 53.0,
+      "lab_range": [[39.0, 12.0, 7.0], [47.0, 16.0, 11.0]]
+    },
+    "chicken": {
+      "name_zh": "鸡胸肉", "source_type": "literature", "reference": "中国食物成分表(第6版) 鸡胸脯肉 区间",
+      "batch_id": null, "measured_at": null, "serving_g": 120,
+      "moisture_pct": 73.0, "moisture_range": [71.0, 75.0], "uncertainty_pct": 2.0, "confidence": "high",
+      "protein_g": 24.6, "fat_g": 1.9, "carb_g": 0.0, "sodium_mg": 74.0,
+      "lab_range": [[60.0, 4.0, 6.0], [68.0, 8.0, 10.0]]
+    },
+    "shrimp": {
+      "name_zh": "虾仁", "source_type": "literature", "reference": "中国食物成分表(第6版) 虾仁 区间",
+      "batch_id": null, "measured_at": null, "serving_g": 120,
+      "moisture_pct": 78.0, "moisture_range": [76.0, 80.0], "uncertainty_pct": 2.0, "confidence": "high",
+      "protein_g": 18.6, "fat_g": 0.8, "carb_g": 0.8, "sodium_mg": 165.0,
+      "lab_range": [[68.0, 1.0, 2.0], [76.0, 5.0, 6.0]]
+    },
+    "egg": {
+      "name_zh": "鸡蛋液", "source_type": "literature", "reference": "中国食物成分表(第6版) 鸡蛋(均值) 区间",
+      "batch_id": null, "measured_at": null, "serving_g": 100,
+      "moisture_pct": 75.0, "moisture_range": [73.0, 77.0], "uncertainty_pct": 1.5, "confidence": "high",
+      "protein_g": 12.6, "fat_g": 9.5, "carb_g": 1.1, "sodium_mg": 142.0,
+      "lab_range": [[79.0, 0.0, 22.0], [85.0, 4.0, 30.0]]
+    },
+    "green_pepper": {
+      "name_zh": "青椒", "source_type": "literature", "reference": "中国食物成分表(第6版) 辣椒(青/尖) 区间",
+      "batch_id": null, "measured_at": null, "serving_g": 100,
+      "moisture_pct": 92.0, "moisture_range": [90.0, 93.5], "uncertainty_pct": 1.5, "confidence": "high",
+      "protein_g": 1.0, "fat_g": 0.2, "carb_g": 5.4, "sodium_mg": 3.0,
+      "lab_range": [[48.0, -30.0, 24.0], [56.0, -26.0, 32.0]]
+    },
+    "bitter_melon": {
+      "name_zh": "苦瓜", "source_type": "literature", "reference": "中国食物成分表(第6版) 苦瓜 区间",
+      "batch_id": null, "measured_at": null, "serving_g": 100,
+      "moisture_pct": 93.0, "moisture_range": [91.0, 94.5], "uncertainty_pct": 1.5, "confidence": "high",
+      "protein_g": 1.0, "fat_g": 0.1, "carb_g": 4.9, "sodium_mg": 2.0,
+      "lab_range": [[50.0, -24.0, 18.0], [58.0, -20.0, 26.0]]
+    },
+    "green_bean": {
+      "name_zh": "四季豆", "source_type": "literature", "reference": "中国食物成分表(第6版) 菜豆 区间",
+      "batch_id": null, "measured_at": null, "serving_g": 120,
+      "moisture_pct": 90.0, "moisture_range": [88.0, 92.0], "uncertainty_pct": 2.0, "confidence": "high",
+      "protein_g": 2.0, "fat_g": 0.2, "carb_g": 7.0, "sodium_mg": 4.0,
+      "lab_range": [[46.0, -26.0, 22.0], [54.0, -22.0, 30.0]]
+    },
+    "eggplant": {
+      "name_zh": "茄子", "source_type": "literature", "reference": "中国食物成分表(第6版) 茄子(紫皮) 区间",
+      "batch_id": null, "measured_at": null, "serving_g": 120,
+      "moisture_pct": 91.0, "moisture_range": [89.0, 93.0], "uncertainty_pct": 2.0, "confidence": "high",
+      "protein_g": 1.1, "fat_g": 0.2, "carb_g": 6.7, "sodium_mg": 2.0,
+      "lab_range": [[32.0, 4.0, -22.0], [40.0, 8.0, -14.0]]
+    },
+    "potato": {
+      "name_zh": "土豆", "source_type": "literature", "reference": "中国食物成分表(第6版) 马铃薯 区间",
+      "batch_id": null, "measured_at": null, "serving_g": 120,
+      "moisture_pct": 79.0, "moisture_range": [77.0, 81.0], "uncertainty_pct": 2.0, "confidence": "high",
+      "protein_g": 2.0, "fat_g": 0.1, "carb_g": 17.5, "sodium_mg": 5.0,
+      "lab_range": [[78.0, -2.0, 11.0], [86.0, 0.0, 17.0]]
+    },
+    "tomato": {
+      "name_zh": "番茄", "source_type": "literature", "reference": "中国食物成分表(第6版) 番茄 区间",
+      "batch_id": null, "measured_at": null, "serving_g": 120,
+      "moisture_pct": 94.0, "moisture_range": [92.0, 95.5], "uncertainty_pct": 1.5, "confidence": "high",
+      "protein_g": 0.9, "fat_g": 0.2, "carb_g": 3.9, "sodium_mg": 5.0,
+      "lab_range": [[48.0, 30.0, 24.0], [56.0, 38.0, 32.0]]
+    },
+    "mushroom": {
+      "name_zh": "香菇", "source_type": "literature", "reference": "中国食物成分表(第6版) 香菇(鲜) 区间",
+      "batch_id": null, "measured_at": null, "serving_g": 80,
+      "moisture_pct": 88.0, "moisture_range": [86.0, 90.0], "uncertainty_pct": 2.0, "confidence": "medium",
+      "protein_g": 2.2, "fat_g": 0.3, "carb_g": 6.8, "sodium_mg": 2.0,
+      "lab_range": [[44.0, 2.0, 9.0], [52.0, 6.0, 15.0]]
+    },
+    "bok_choy": {
+      "name_zh": "上海青", "source_type": "literature", "reference": "中国食物成分表(第6版) 小白菜/青菜 区间",
+      "batch_id": null, "measured_at": null, "serving_g": 120,
+      "moisture_pct": 94.0, "moisture_range": [92.0, 95.5], "uncertainty_pct": 1.5, "confidence": "high",
+      "protein_g": 1.5, "fat_g": 0.2, "carb_g": 2.7, "sodium_mg": 55.0,
+      "lab_range": [[46.0, -32.0, 22.0], [54.0, -28.0, 30.0]]
+    },
+    "duojiao": {
+      "name_zh": "剁椒", "source_type": "estimated", "reference": "盐渍发酵辣椒典型钠含量估算（国标酱腌菜区间 1800–3200mg/100g）",
+      "batch_id": null, "measured_at": null, "serving_g": 30,
+      "moisture_pct": 68.0, "moisture_range": [65.0, 72.0], "uncertainty_pct": 3.5, "confidence": "low",
+      "protein_g": 2.6, "fat_g": 0.8, "carb_g": 9.0, "sodium_mg": 2600.0,
+      "lab_range": [[38.0, 22.0, 16.0], [46.0, 30.0, 24.0]]
+    },
+    "peanut": {
+      "name_zh": "花生米", "source_type": "literature", "reference": "中国食物成分表(第6版) 花生(炒) 区间",
+      "batch_id": null, "measured_at": null, "serving_g": 15,
+      "moisture_pct": 5.0, "moisture_range": [4.0, 7.0], "uncertainty_pct": 1.0, "confidence": "high",
+      "protein_g": 24.8, "fat_g": 49.2, "carb_g": 16.1, "sodium_mg": 18.0,
+      "lab_range": [[68.0, 10.0, 28.0], [76.0, 14.0, 36.0]]
+    }
+  }
+}

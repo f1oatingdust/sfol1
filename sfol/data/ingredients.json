@@ -1,0 +1,114 @@
+{
+  "version": "0.1.0",
+  "note": "v0.1 初始状态参考值，基于常见食材含水率与生色 LAB 的文献区间整理，属近似标定值而非实测批次数据",
+  "ingredients": {
+    "tofu": {
+      "name_zh": "嫩豆腐",
+      "category": "豆制品",
+      "initial": {"done": 0.0, "water": 0.86, "surface_temp": 20.0, "texture": [0.16, 0.42], "color": [88.0, -1.2, 4.5], "flavor": {"salty": 0.0, "umami": 0.08, "sweet": 0.05, "sour": 0.0, "bitter": 0.02, "spicy": 0.0, "numbing": 0.0, "aromatic": 0.06, "maillard": 0.0, "fermented": 0.0, "volatile": 0.02, "burnt": 0.0, "fishy": 0.0, "rancid": 0.0}, "thickness_mm": 10.0, "surface_oil": 0.0, "gloss": 0.12, "color_uniformity": 0.95},
+      "note": "高含水易碎，需 PanFry 形成外壳；含水率约 85-88%"
+    },
+    "firm_tofu": {
+      "name_zh": "老豆腐",
+      "category": "豆制品",
+      "initial": {"done": 0.0, "water": 0.78, "surface_temp": 20.0, "texture": [0.30, 0.46], "color": [85.0, -1.0, 6.0], "flavor": {"salty": 0.0, "umami": 0.10, "sweet": 0.05, "sour": 0.0, "bitter": 0.02, "spicy": 0.0, "numbing": 0.0, "aromatic": 0.07, "maillard": 0.0, "fermented": 0.0, "volatile": 0.02, "burnt": 0.0, "fishy": 0.0, "rancid": 0.0}, "thickness_mm": 10.0, "surface_oil": 0.0, "gloss": 0.10, "color_uniformity": 0.95},
+      "note": "持形性较好，适合煎制与煸炒"
+    },
+    "pork": {
+      "name_zh": "猪里脊",
+      "category": "肉类",
+      "initial": {"done": 0.0, "water": 0.72, "surface_temp": 18.0, "texture": [0.34, 0.52], "color": [54.0, 12.0, 10.0], "flavor": {"salty": 0.0, "umami": 0.18, "sweet": 0.06, "sour": 0.0, "bitter": 0.0, "spicy": 0.0, "numbing": 0.0, "aromatic": 0.10, "maillard": 0.0, "fermented": 0.0, "volatile": 0.03, "burnt": 0.0, "fishy": 0.02, "rancid": 0.0}, "thickness_mm": 8.0, "surface_oil": 0.03, "gloss": 0.14, "color_uniformity": 0.92},
+      "note": "瘦肉，适合上浆滑炒；盐溶蛋白保水效应明显"
+    },
+    "pork_belly": {
+      "name_zh": "五花肉",
+      "category": "肉类",
+      "initial": {"done": 0.0, "water": 0.56, "surface_temp": 18.0, "texture": [0.40, 0.48], "color": [55.0, 13.0, 11.0], "flavor": {"salty": 0.0, "umami": 0.20, "sweet": 0.08, "sour": 0.0, "bitter": 0.0, "spicy": 0.0, "numbing": 0.0, "aromatic": 0.14, "maillard": 0.0, "fermented": 0.0, "volatile": 0.04, "burnt": 0.0, "fishy": 0.02, "rancid": 0.0}, "thickness_mm": 8.0, "surface_oil": 0.10, "gloss": 0.18, "color_uniformity": 0.90},
+      "note": "脂肪含量高，适合煸炒出油"
+    },
+    "beef": {
+      "name_zh": "牛里脊",
+      "category": "肉类",
+      "initial": {"done": 0.0, "water": 0.70, "surface_temp": 18.0, "texture": [0.44, 0.48], "color": [43.0, 14.0, 9.0], "flavor": {"salty": 0.0, "umami": 0.24, "sweet": 0.05, "sour": 0.0, "bitter": 0.0, "spicy": 0.0, "numbing": 0.0, "aromatic": 0.12, "maillard": 0.0, "fermented": 0.0, "volatile": 0.03, "burnt": 0.0, "fishy": 0.02, "rancid": 0.0}, "thickness_mm": 8.0, "surface_oil": 0.03, "gloss": 0.14, "color_uniformity": 0.92},
+      "note": "肌纤维粗，需逆纹薄切或酶嫩化"
+    },
+    "chicken": {
+      "name_zh": "鸡胸肉",
+      "category": "肉类",
+      "initial": {"done": 0.0, "water": 0.73, "surface_temp": 18.0, "texture": [0.36, 0.50], "color": [64.0, 6.0, 8.0], "flavor": {"salty": 0.0, "umami": 0.20, "sweet": 0.06, "sour": 0.0, "bitter": 0.0, "spicy": 0.0, "numbing": 0.0, "aromatic": 0.10, "maillard": 0.0, "fermented": 0.0, "volatile": 0.02, "burnt": 0.0, "fishy": 0.03, "rancid": 0.0}, "thickness_mm": 8.0, "surface_oil": 0.02, "gloss": 0.13, "color_uniformity": 0.93},
+      "note": "低脂易柴，上浆滑炒可保水"
+    },
+    "shrimp": {
+      "name_zh": "虾仁",
+      "category": "水产",
+      "initial": {"done": 0.0, "water": 0.78, "surface_temp": 12.0, "texture": [0.30, 0.64], "color": [72.0, 3.0, 4.0], "flavor": {"salty": 0.03, "umami": 0.28, "sweet": 0.12, "sour": 0.0, "bitter": 0.0, "spicy": 0.0, "numbing": 0.0, "aromatic": 0.08, "maillard": 0.0, "fermented": 0.0, "volatile": 0.03, "burnt": 0.0, "fishy": 0.14, "rancid": 0.0}, "thickness_mm": 7.0, "surface_oil": 0.0, "gloss": 0.24, "color_uniformity": 0.94},
+      "note": "高弹性，过度加热急剧变韧；需去腥"
+    },
+    "egg": {
+      "name_zh": "鸡蛋液",
+      "category": "蛋类",
+      "initial": {"done": 0.0, "water": 0.75, "surface_temp": 20.0, "texture": [0.08, 0.30], "color": [82.0, 2.0, 26.0], "flavor": {"salty": 0.0, "umami": 0.16, "sweet": 0.05, "sour": 0.0, "bitter": 0.0, "spicy": 0.0, "numbing": 0.0, "aromatic": 0.06, "maillard": 0.0, "fermented": 0.0, "volatile": 0.02, "burnt": 0.0, "fishy": 0.04, "rancid": 0.0}, "thickness_mm": 4.0, "surface_oil": 0.0, "gloss": 0.18, "color_uniformity": 0.90},
+      "note": "打散后凝固快，高温快速成型"
+    },
+    "green_pepper": {
+      "name_zh": "青椒",
+      "category": "蔬菜",
+      "initial": {"done": 0.0, "water": 0.92, "surface_temp": 20.0, "texture": [0.36, 0.62], "color": [52.0, -28.0, 28.0], "flavor": {"salty": 0.0, "umami": 0.06, "sweet": 0.10, "sour": 0.02, "bitter": 0.03, "spicy": 0.04, "numbing": 0.0, "aromatic": 0.14, "maillard": 0.0, "fermented": 0.0, "volatile": 0.10, "burnt": 0.0, "fishy": 0.0, "rancid": 0.0}, "thickness_mm": 6.0, "surface_oil": 0.0, "gloss": 0.20, "color_uniformity": 0.96},
+      "note": "脆嫩，短时高温保持脆度与光泽"
+    },
+    "bitter_melon": {
+      "name_zh": "苦瓜",
+      "category": "蔬菜",
+      "initial": {"done": 0.0, "water": 0.93, "surface_temp": 20.0, "texture": [0.42, 0.58], "color": [54.0, -22.0, 22.0], "flavor": {"salty": 0.0, "umami": 0.04, "sweet": 0.03, "sour": 0.0, "bitter": 0.58, "spicy": 0.0, "numbing": 0.0, "aromatic": 0.10, "maillard": 0.0, "fermented": 0.0, "volatile": 0.05, "burnt": 0.0, "fishy": 0.0, "rancid": 0.0}, "thickness_mm": 6.0, "surface_oil": 0.0, "gloss": 0.18, "color_uniformity": 0.95},
+      "note": "苦味强，焯水可显著降低苦味并护色"
+    },
+    "green_bean": {
+      "name_zh": "四季豆",
+      "category": "蔬菜",
+      "initial": {"done": 0.0, "water": 0.90, "surface_temp": 20.0, "texture": [0.46, 0.54], "color": [50.0, -24.0, 26.0], "flavor": {"salty": 0.0, "umami": 0.08, "sweet": 0.08, "sour": 0.0, "bitter": 0.05, "spicy": 0.0, "numbing": 0.0, "aromatic": 0.12, "maillard": 0.0, "fermented": 0.0, "volatile": 0.05, "burnt": 0.0, "fishy": 0.0, "rancid": 0.0}, "thickness_mm": 7.0, "surface_oil": 0.0, "gloss": 0.16, "color_uniformity": 0.95},
+      "note": "含植物血凝素，必须充分熟化（干煸常配焯水）"
+    },
+    "eggplant": {
+      "name_zh": "茄子",
+      "category": "蔬菜",
+      "initial": {"done": 0.0, "water": 0.91, "surface_temp": 20.0, "texture": [0.22, 0.36], "color": [36.0, 6.0, -18.0], "flavor": {"salty": 0.0, "umami": 0.05, "sweet": 0.07, "sour": 0.0, "bitter": 0.04, "spicy": 0.0, "numbing": 0.0, "aromatic": 0.07, "maillard": 0.0, "fermented": 0.0, "volatile": 0.03, "burnt": 0.0, "fishy": 0.0, "rancid": 0.0}, "thickness_mm": 12.0, "surface_oil": 0.0, "gloss": 0.10, "color_uniformity": 0.93},
+      "note": "海绵结构极易吸油，拍粉可减少吸油并促进焦化"
+    },
+    "potato": {
+      "name_zh": "土豆",
+      "category": "根茎",
+      "initial": {"done": 0.0, "water": 0.79, "surface_temp": 20.0, "texture": [0.55, 0.30], "color": [82.0, -1.0, 14.0], "flavor": {"salty": 0.0, "umami": 0.05, "sweet": 0.07, "sour": 0.0, "bitter": 0.0, "spicy": 0.0, "numbing": 0.0, "aromatic": 0.04, "maillard": 0.0, "fermented": 0.0, "volatile": 0.01, "burnt": 0.0, "fishy": 0.0, "rancid": 0.0}, "thickness_mm": 12.0, "surface_oil": 0.0, "gloss": 0.08, "color_uniformity": 0.96},
+      "note": "高淀粉，热传导慢，厚切需中温长炒；薄切可高温快炒"
+    },
+    "tomato": {
+      "name_zh": "番茄",
+      "category": "蔬菜",
+      "initial": {"done": 0.0, "water": 0.94, "surface_temp": 20.0, "texture": [0.24, 0.40], "color": [52.0, 34.0, 28.0], "flavor": {"salty": 0.0, "umami": 0.14, "sweet": 0.16, "sour": 0.42, "bitter": 0.0, "spicy": 0.0, "numbing": 0.0, "aromatic": 0.10, "maillard": 0.0, "fermented": 0.0, "volatile": 0.10, "burnt": 0.0, "fishy": 0.0, "rancid": 0.0}, "thickness_mm": 10.0, "surface_oil": 0.0, "gloss": 0.26, "color_uniformity": 0.94},
+      "note": "加热出汁，提供自由水与酸味"
+    },
+    "mushroom": {
+      "name_zh": "香菇",
+      "category": "菌菇",
+      "initial": {"done": 0.0, "water": 0.88, "surface_temp": 20.0, "texture": [0.32, 0.50], "color": [48.0, 4.0, 12.0], "flavor": {"salty": 0.0, "umami": 0.44, "sweet": 0.06, "sour": 0.0, "bitter": 0.0, "spicy": 0.0, "numbing": 0.0, "aromatic": 0.28, "maillard": 0.0, "fermented": 0.0, "volatile": 0.08, "burnt": 0.0, "fishy": 0.0, "rancid": 0.0}, "thickness_mm": 8.0, "surface_oil": 0.0, "gloss": 0.12, "color_uniformity": 0.93},
+      "note": "鸟苷酸带来鲜味，煸炒浓缩香气"
+    },
+    "bok_choy": {
+      "name_zh": "上海青",
+      "category": "蔬菜",
+      "initial": {"done": 0.0, "water": 0.94, "surface_temp": 20.0, "texture": [0.26, 0.56], "color": [50.0, -30.0, 26.0], "flavor": {"salty": 0.0, "umami": 0.08, "sweet": 0.10, "sour": 0.0, "bitter": 0.04, "spicy": 0.0, "numbing": 0.0, "aromatic": 0.08, "maillard": 0.0, "fermented": 0.0, "volatile": 0.05, "burnt": 0.0, "fishy": 0.0, "rancid": 0.0}, "thickness_mm": 9.0, "surface_oil": 0.0, "gloss": 0.18, "color_uniformity": 0.96},
+      "note": "绿叶菜，焯水灭酶护色后快炒"
+    },
+    "duojiao": {
+      "name_zh": "剁椒",
+      "category": "调味料",
+      "initial": {"done": 0.7, "water": 0.68, "surface_temp": 20.0, "texture": [0.22, 0.34], "color": [42.0, 26.0, 20.0], "flavor": {"salty": 0.62, "umami": 0.28, "sweet": 0.08, "sour": 0.36, "bitter": 0.0, "spicy": 0.72, "numbing": 0.0, "aromatic": 0.34, "maillard": 0.0, "fermented": 0.55, "volatile": 0.32, "burnt": 0.0, "fishy": 0.0, "rancid": 0.0}, "thickness_mm": 3.0, "surface_oil": 0.08, "gloss": 0.28, "color_uniformity": 0.88},
+      "note": "发酵盐渍辣椒，自带高盐与鲜辣"
+    },
+    "peanut": {
+      "name_zh": "花生米",
+      "category": "坚果",
+      "initial": {"done": 0.55, "water": 0.05, "surface_temp": 20.0, "texture": [0.72, 0.14], "color": [72.0, 12.0, 32.0], "flavor": {"salty": 0.0, "umami": 0.10, "sweet": 0.08, "sour": 0.0, "bitter": 0.0, "spicy": 0.0, "numbing": 0.0, "aromatic": 0.32, "maillard": 0.35, "fermented": 0.0, "volatile": 0.12, "burnt": 0.0, "fishy": 0.0, "rancid": 0.0}, "thickness_mm": 8.0, "surface_oil": 0.12, "gloss": 0.22, "color_uniformity": 0.94},
+      "note": "已熟炸，起锅前加入以保持酥脆"
+    }
+  }
+}

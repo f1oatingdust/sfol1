@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SFOL · 炒菜学算子库 v0.2</title>
+  <meta name="description" content="把炒菜建模为可控状态变换：算子注册、轨迹执行、可行性剪枝、色香味评分、实测库标定与个体化营养约束。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/base.css">
+  <link rel="stylesheet" href="/styles/components.css">
+</head>
+<body>
+  <header class="topbar shell">
+    <div class="brand">
+      <span class="brand__mark">SFOL</span>
+      <span class="brand__sub">Stir-Fry Operator Library / v0.2</span>
+    </div>
+    <nav class="topbar__nav" aria-label="页面导航">
+      <a href="#workbench">算子实验台</a>
+      <a href="#scoring">评分与归因</a>
+      <a href="#catalog">算子目录</a>
+      <span class="mono" id="health"><span class="status-dot" id="health-dot"></span>连接中</span>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <section class="hero reveal in" aria-labelledby="hero-title">
+      <div>
+        <p class="hero__kicker">Computational Culinary State Transform</p>
+        <h1 class="hero__title" id="hero-title">把炒菜<br>写成<span>算子</span></h1>
+        <p class="hero__lead">食材是状态向量，火候、调味与修饰是可组合的非线性算子。在约束空间里搜索路径、剪枝、评分，并追踪每一次下锅对色香味的贡献。</p>
+        <p class="hero__formula">s₀ ── P ∘ C ∘ S ∘ M ──&gt; s_final ── 𝓔 ──&gt; Score</p>
+      </div>
+      <aside class="readout" aria-label="当前菜品总分">
+        <p class="readout__label">TOTAL ENERGY · 当前总分</p>
+        <p class="readout__value display" id="readout-total">--</p>
+        <div class="readout__sub">
+          <span id="readout-name">等待计算</span>
+          <span id="readout-novelty">NOVELTY --</span>
+        </div>
+      </aside>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__track">
+        <span>P · SLICE / MARINATE / BLANCH / COAT</span>
+        <span>C · STIRFRY_HIGH / STIRFRY_SLIDE / PANFRY / DOUBLEFRY</span>
+        <span>S · AROMATICS / SAUCE / THICKEN / FINISH</span>
+        <span>M · OILFINISH / DUSTFINISH / PLATE</span>
+        <span>ΔE CIE76 · ARRHENIUS Q10 ≈ 2 · T_COOK ∝ THICKNESS²</span>
+        <span>P · SLICE / MARINATE / BLANCH / COAT</span>
+        <span>C · STIRFRY_HIGH / STIRFRY_SLIDE / PANFRY / DOUBLEFRY</span>
+        <span>S · AROMATICS / SAUCE / THICKEN / FINISH</span>
+        <span>M · OILFINISH / DUSTFINISH / PLATE</span>
+        <span>ΔE CIE76 · ARRHENIUS Q10 ≈ 2 · T_COOK ∝ THICKNESS²</span>
+      </div>
+    </div>
+
+    <div class="lab-grid reveal" id="workbench">
+      <aside class="stack" aria-label="生成参数控制">
+        <section class="panel">
+          <div class="panel__head">
+            <h2 class="panel__title">搜索参数</h2>
+            <span class="panel__code">CTRL / 01</span>
+          </div>
+          <div class="field">
+            <p class="field__label">核心食材 <span id="ing-count">0 / 18</span></p>
+            <div class="chips" id="ingredient-chips" role="group" aria-label="选择核心食材"></div>
+          </div>
+          <div class="field">
+            <label class="field__label" for="seed-select">选择内置菜谱（载入全流程）</label>
+            <select class="select" id="seed-select">
+              <option value="">选择菜谱查看自然语言做法…</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="template-select">味型模板</label>
+            <select class="select" id="template-select"></select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="mode-select">生成模式</label>
+            <select class="select" id="mode-select">
+              <option value="auto">自动 · 三种模式并行</option>
+              <option value="mutate">A · 变异</option>
+              <option value="hybridize">B · 杂交</option>
+              <option value="edit">C · 风味编辑</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="lambda-range">创新权重 λ <span id="lambda-val">0.15</span></label>
+            <input class="range" id="lambda-range" type="range" min="0" max="0.4" step="0.01" value="0.15">
+          </div>
+          <button class="btn btn--primary" id="generate-btn" type="button">生成新菜候选</button>
+          <div class="btn-row">
+            <button class="btn btn--sm" id="demo-btn" type="button">加载示例</button>
+            <button class="btn btn--sm" id="evaluate-btn" type="button">重评当前链</button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="profile-title">
+          <div class="panel__head">
+            <h2 class="panel__title" id="profile-title">个体化与标定</h2>
+            <span class="panel__code">CTRL / 02</span>
+          </div>
+          <div class="field">
+            <label class="field__label" for="diet-select">饮食模式</label>
+            <select class="select" id="diet-select">
+              <option value="balanced">均衡 · 默认上限</option>
+              <option value="low_sodium">低钠 · ≤600mg/份</option>
+              <option value="low_fat">低脂 · ≤16g/份</option>
+              <option value="low_sodium_low_fat">低钠低脂 · 双约束</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="emphasize-select">感官偏好强调</label>
+            <select class="select" id="emphasize-select">
+              <option value="">保持味型默认权重</option>
+              <option value="color">突出色泽</option>
+              <option value="aroma">突出香气</option>
+              <option value="taste">突出滋味</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field__label" for="sodium-limit">钠上限 (mg)</label>
+              <input class="input" id="sodium-limit" type="number" min="100" max="5000" step="50" placeholder="随模式">
+            </div>
+            <div class="field">
+              <label class="field__label" for="fat-limit">脂肪上限 (g)</label>
+              <input class="input" id="fat-limit" type="number" min="2" max="100" step="1" placeholder="随模式">
+            </div>
+          </div>
+          <div class="field">
+            <label class="field__label" for="calibration-select">动力学标定 profile</label>
+            <select class="select" id="calibration-select"></select>
+            <p class="panel__hint" id="calibration-source">加载中…</p>
+          </div>
+          <label class="check"><input type="checkbox" id="strict-nutrition"> 营养硬约束（不合规候选直接剪枝）</label>
+          <label class="check"><input type="checkbox" id="use-assays"> 实测/文献水分锚定初始状态</label>
+        </section>
+
+        <section class="panel">
+          <div class="panel__head">
+            <h2 class="panel__title">硬约束状态</h2>
+            <span class="panel__code">PRUNE</span>
+          </div>
+          <p id="constraint-status"><span class="tag tag--ok">可行</span> 三条约束均通过</p>
+        </section>
+      </aside>
+
+      <div class="stack">
+        <section class="panel reveal" aria-labelledby="cand-title">
+          <div class="panel__head">
+            <h2 class="panel__title" id="cand-title">候选菜品</h2>
+            <span class="panel__code" id="cand-count">0 CANDIDATES</span>
+          </div>
+          <div class="candidates" id="candidate-list" role="listbox" aria-label="候选菜品列表">
+            <p class="empty">选择食材后点击「生成新菜候选」，或先加载示例。</p>
+          </div>
+        </section>
+
+        <section class="panel reveal" aria-labelledby="rail-title">
+          <div class="panel__head">
+            <h2 class="panel__title" id="rail-title">灶台算子链</h2>
+            <span class="panel__hint">点击节点查看状态差分 · 点击目录算子可追加</span>
+          </div>
+          <div class="rail" id="operator-rail" aria-label="算子链轨道"></div>
+          <div id="step-detail" class="empty">尚未选择算子节点。</div>
+        </section>
+
+        <section class="panel reveal" id="workflow" aria-labelledby="wf-title">
+          <div class="panel__head">
+            <h2 class="panel__title" id="wf-title">制作流程 · 从头到尾</h2>
+            <div class="wf-actions">
+              <span class="wf-time" id="wf-time">--</span>
+              <button class="btn btn--sm" id="wf-copy" type="button">复制流程文本</button>
+            </div>
+          </div>
+          <p class="wf-overview" id="wf-overview">载入菜谱或生成候选后，自动生成自然语言制作流程。</p>
+          <div class="wf-block">
+            <p class="field__label">食材与备料份量</p>
+            <div class="wf-ings" id="wf-ingredients"></div>
+            <p class="panel__hint" id="wf-seasonings"></p>
+          </div>
+          <div class="wf-steps" id="wf-steps"></div>
+          <div class="wf-block">
+            <p class="field__label">火候与避坑小贴士</p>
+            <ul class="diagnosis" id="wf-tips"></ul>
+          </div>
+        </section>
+
+        <section class="panel reveal" id="scoring" aria-labelledby="score-title">
+          <div class="panel__head">
+            <h2 class="panel__title" id="score-title">色香味评分与归因</h2>
+            <span class="panel__code">EVALUATION</span>
+          </div>
+          <div class="scores" id="score-bars">
+            <div class="scorebar" data-ch="color">
+              <div class="scorebar__head"><span>色 · COLOR</span><span class="scorebar__val" id="score-color">--</span></div>
+              <div class="scorebar__track"><div class="scorebar__fill" id="fill-color"></div></div>
+            </div>
+            <div class="scorebar" data-ch="aroma">
+              <div class="scorebar__head"><span>香 · AROMA</span><span class="scorebar__val" id="score-aroma">--</span></div>
+              <div class="scorebar__track"><div class="scorebar__fill" id="fill-aroma"></div></div>
+            </div>
+            <div class="scorebar" data-ch="taste">
+              <div class="scorebar__head"><span>味 · TASTE</span><span class="scorebar__val" id="score-taste">--</span></div>
+              <div class="scorebar__track"><div class="scorebar__fill" id="fill-taste"></div></div>
+            </div>
+            <div class="scorebar" data-ch="novelty">
+              <div class="scorebar__head"><span>新颖度 · NOVELTY</span><span class="scorebar__val" id="score-novelty">--</span></div>
+              <div class="scorebar__track"><div class="scorebar__fill" id="fill-novelty"></div></div>
+            </div>
+          </div>
+          <div class="nutrition" id="nutrition-box" hidden>
+            <div class="nutrition__head">
+              <span>营养估算 · NUTRITION</span>
+              <span id="nutrition-status"></span>
+            </div>
+            <div class="nutrition__grid">
+              <div><span>钠</span><strong id="nut-sodium">--</strong><em id="nut-sodium-limit">--</em></div>
+              <div><span>脂肪</span><strong id="nut-fat">--</strong><em id="nut-fat-limit">--</em></div>
+              <div><span>热量</span><strong id="nut-kcal">--</strong><em id="nut-kcal-limit">--</em></div>
+              <div><span>蛋白质</span><strong id="nut-protein">--</strong><em>g</em></div>
+            </div>
+            <p class="panel__hint" id="nutrition-violations"></p>
+          </div>
+          <div style="margin-top: var(--space-4);">
+            <p class="field__label">算子归因（对三通道的增量贡献）</p>
+            <div style="overflow-x: auto;"><table class="data-table" id="attribution-table">
+              <thead><tr><th>算子</th><th>色 Δ</th><th>香 Δ</th><th>味 Δ</th><th>次数</th></tr></thead>
+              <tbody><tr><td colspan="5" class="muted">暂无数据</td></tr></tbody>
+            </table></div>
+          </div>
+          <div style="margin-top: var(--space-4);">
+            <p class="field__label">定向诊断</p>
+            <ul class="diagnosis" id="diagnosis-list"><li>等待评估</li></ul>
+          </div>
+          <p class="panel__hint" id="explanation" style="margin-top: var(--space-3);"></p>
+        </section>
+
+        <section class="panel reveal" id="catalog" aria-labelledby="catalog-title">
+          <div class="panel__head">
+            <h2 class="panel__title" id="catalog-title">算子目录</h2>
+            <span class="panel__hint">点击任意算子追加至当前链并重新评估</span>
+          </div>
+          <div class="op-groups" id="operator-catalog"></div>
+        </section>
+
+        <section class="panel reveal" id="references" aria-labelledby="ref-title">
+          <div class="panel__head">
+            <h2 class="panel__title" id="ref-title">实测库 · 标准比例 · 标定溯源</h2>
+            <span class="panel__code">V0.2 DATA</span>
+          </div>
+          <div class="kv-grid" id="ref-grid"></div>
+          <p class="panel__hint" id="ref-note"></p>
+        </section>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <span>SFOL v0.2 · 文献区间锚定 + 可插拔标定 + 个体化营养约束（非实验室实测宣称）</span>
+      <span>STATE VECTOR → OPERATOR CHAIN → SCORE VECTOR</span>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="alert" hidden></div>
+  <script src="/scripts/main.js" defer></script>
+</body>
+</html>
