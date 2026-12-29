@@ -138,7 +138,7 @@
         <span class="cand__rank">${String(idx + 1).padStart(2, "0")}</span>
         <span>
           <span class="cand__name">${h(c.name)}</span>
-          <span class="cand__meta">${h(c.mode)} · ${h((c.calls || []).map((x) => x.symbol).join(" → "))}</span>
+          <span class="cand__meta" title="${h((c.calls || []).map((x) => x.symbol).join(" → "))}">${h(c.mode)} · ${h((c.calls || []).map((x) => x.symbol).join(" → "))}</span>
         </span>
         <span class="cand__score">${fmt(c.score.total)}</span>
       </button>`).join("");
@@ -185,7 +185,7 @@
     const ev = state.evaluation;
     const idx = state.selectedStep;
     if (!ev || idx < 0 || !ev.traces[idx]) {
-      box.innerHTML = '<p class="empty">尚未选择算子节点。</p>';
+      box.innerHTML = '<p class="step-placeholder">点击上方任一算子节点，查看该步对熟度、水分、美拉德与光泽的增量影响。</p>';
       return;
     }
     const t = ev.traces[idx];
@@ -216,6 +216,9 @@
     $("readout-total").textContent = fmt(report.total);
     $("readout-name").textContent = report.name;
     $("readout-novelty").textContent = `NOVELTY ${fmt(report.novelty, 2)}`;
+    const pct = Math.min(100, Math.max(0, Number(report.total) || 0));
+    $("readout-ring").style.setProperty("--score-pct", String(pct));
+    $("readout-grade").textContent = pct >= 92 ? "灶火纯青" : pct >= 85 ? "火候到位" : pct >= 75 ? "初具风味" : "仍需调校";
 
     const attr = report.attribution || [];
     $("attribution-table").querySelector("tbody").innerHTML = attr.length
@@ -307,19 +310,25 @@
     $("wf-seasonings").textContent = wf.seasonings?.length
       ? `调味料参考：${wf.seasonings.join("、")}`
       : "";
-    let lastStage = "";
-    let html = "";
+    const groups = [];
     for (const st of wf.steps || []) {
-      if (st.stage !== lastStage) {
-        lastStage = st.stage;
-        html += `<div class="wf-stage">${h(st.stage)}</div>`;
-      }
-      html += `<div class="wf-step">
-        <div class="wf-step__head"><span>STEP ${String(st.index).padStart(2, "0")} · ${h(st.symbol)}</span><span>${h(st.stage.split("·")[1]?.trim() || st.stage)}</span></div>
-        <p class="wf-step__text">${h(st.text)}</p>
-        <p class="wf-step__hint">要点：${h(st.hint)}</p>
-      </div>`;
+      const last = groups[groups.length - 1];
+      if (!last || last.stage !== st.stage) groups.push({ stage: st.stage, items: [st] });
+      else last.items.push(st);
     }
+    let html = "";
+    groups.forEach((g, gi) => {
+      const stageTitle = g.stage.split("·")[1]?.trim() || g.stage;
+      const cards = g.items.map((st) => `<article class="wf-step">
+        <div class="wf-step__head"><span><b class="wf-step__no">${String(st.index).padStart(2, "0")}</b>${h(st.symbol)}</span><span class="wf-step__tag">${h(st.stage.split("·")[0].trim())}</span></div>
+        <p class="wf-step__text">${h(st.text)}</p>
+        <p class="wf-step__hint"><span>要点</span>${h(st.hint)}</p>
+      </article>`).join("");
+      html += `<section class="wf-group">
+        <div class="wf-group__aside"><span class="wf-group__idx">PHASE ${String(gi + 1).padStart(2, "0")}</span><h3 class="wf-stage">${h(stageTitle)}</h3></div>
+        <div class="wf-group__steps">${cards}</div>
+      </section>`;
+    });
     $("wf-steps").innerHTML = html || '<p class="empty">当前算子链为空，无法生成流程。</p>';
     $("wf-tips").innerHTML = (wf.tips || []).map((t) => `<li>${h(t)}</li>`).join("");
   }
