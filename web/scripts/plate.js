@@ -1,0 +1,114 @@
+/* SFOL · Canvas projection of the evaluator's before/after states. */
+window.foodLab = (() => {
+const cells={shrimp:[0,1],broccoli:[2,3],tofu:[4,5],firm_tofu:[4,5],pork:[6,7],eggplant:[8,9],tomato:[10,11],bok_choy:[12,13],egg:[19,14],duojiao:[15,15],chicken:[16,17],chicken_breast:[16,17],peanut:[18,18],beef:[20,21],potato:[22,23],green_pepper:[24,25],carrot:[26,27],button_mushroom:[28,29],mushroom:[28,29]};
+const label={Slice:'切片',Dice:'切丁',Beat:'打蛋',Marinate:'腌制',Coat:'上浆',Dust:'拍粉',Blanch:'焯水',Base:'底味',Aromatics:'炝锅',StirFry_high:'爆炒',StirFry_slide:'滑炒',StirFry_dry:'煸炒',DoubleFry:'复炸',PanFry:'煎制',Sauce:'调汁',Thicken:'勾芡',Finish:'收尾',OilFinish:'淋油',DustFinish:'撒料',Plate:'装盘'};
+const photos=[],ready=Promise.all(['a','b'].map((file,i)=>new Promise((resolve,reject)=>{
+ const im=new Image(); im.onload=()=>{photos[i]=im;resolve()};im.onerror=reject;im.src=window.atlasData?.[i]||'/scripts/'+file+'.webp'
+})));
+const circle=(c,x,y,r,fill)=>{c.fillStyle=fill;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()};
+function piece(c,id,x,y,w,h,angle,filter,s){
+ c.save(); c.translate(x,y);c.rotate(angle);
+ c.shadowColor='#210d0366';c.shadowBlur=w*.046;c.shadowOffsetY=w*.042;
+ if(id!=null){
+ const im=photos[Math.floor(id/16)],u=im.width/4,v=im.height/4;
+ c.filter=filter;c.drawImage(im,id%4*u,Math.floor(id%16/4)*v,u,v,-w/2,-h/2,w,h)
+ }else{
+ const [l,a,b]=s.color;let g=c.createLinearGradient(0,-h*.35,0,h*.35);
+ g.addColorStop(0,'lab('+Math.min(l+12,95)+'% '+a+' '+b+')');g.addColorStop(1,'lab('+Math.max(5,l-15)+'% '+a+' '+b+')');
+ c.beginPath();c.roundRect(-w*.36,-h*.31,w*.72,h*.62,Math.min(w,h)*.15);c.fillStyle=g;c.fill()
+ }
+ c.restore()
+}
+function draw(canvas,traces,n,only){
+ const c=canvas.getContext('2d'),N=traces.length, final=n>N,history=traces.slice(0,n).filter(t=>!t.skipped);
+ const states=n?traces[Math.min(n,N)-1].after:traces[0].before;
+ const now=history.at(-1);
+ const keys=only?[only]:!final&&now?.phase==='C'&&now.ingredients.length?now.ingredients:Object.keys(states),primary=keys.filter(k=>!['peanut','duojiao'].includes(k));
+ const hot=history.some(t=>t.phase==='C'),pan=hot&&!final&&!only;
+ const sauce=history.find(t=>t.symbol==='Sauce'),thick=history.some(t=>t.symbol==='Thicken');
+ let seed=341,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ c.save();c.scale(canvas.width/1000,canvas.height/800);
+ let bg=c.createLinearGradient(0,0,850,800);bg.addColorStop(0,'#44483e');bg.addColorStop(1,'#151c19');c.fillStyle=bg;c.fillRect(0,0,1000,800);
+ for(let i=0;i<(only?80:2700);i++)circle(c,1000*rand(),800*rand(),rand()*1.5,'#fff1');
+ c.save();c.shadowBlur=42;c.shadowOffsetY=25;c.shadowColor='#0009';circle(c,500,395,364,pan?'#63625e':'#dadad1');c.restore();
+ let g=c.createRadialGradient(500,395,210,500,395,361);
+ [pan?['#242527','#323235','#19191a','#606065']:['#fffdf3','#dfdecf','#faf9f2','#e1dfd1']][0].forEach((a,i)=>g.addColorStop([0,.42,.8,1][i],a));
+ circle(c,500,395,360,g);
+ if(!pan)for(let r of [340,345]){c.beginPath();c.arc(500,395,r,0,Math.PI*2);c.strokeStyle='#295a58';c.lineWidth=r===340?2:5;c.stroke()}
+ if(sauce){
+ const juice=c.createRadialGradient(500,395,124,500,395,262);
+ juice.addColorStop(0,thick?'#7b320a9a':'#a55b1c75');juice.addColorStop(.8,'#ba6c223e');juice.addColorStop(1,'#a55b1c00');
+ circle(c,500,395,265,juice);
+ }
+ const pieces=[];
+ keys.forEach((k,i)=>{
+ const s=states[k],own=history.filter(t=>!t.ingredients.length||t.ingredients.includes(k)),op=x=>own.find(t=>t.symbol===x);
+ const heated=own.some(t=>t.phase==='C'),cooked=heated||!!op('Blanch'), cut=op('Slice')||op('Dice'),pair=cells[k];
+ const small=['peanut','duojiao'].includes(k);
+ const id=pair?.[cooked?1:0];
+ const phase=hot&&!only,ct=small?(phase?13:1):phase?Math.ceil(29/Math.max(1,primary.length)):cut?5:1;
+ const a=i*2*Math.PI/keys.length+Math.PI,offset=keys.length===1?0:keys.length===2?143:168;
+ const heat=own.filter(t=>t.phase==='C').at(-1)?.symbol;
+ const brown=({DoubleFry:.25,StirFry_dry:.2,PanFry:.13,StirFry_high:.06})[heat]||0;
+ const light=Math.max(.47,1.04-brown*.33-s.done*.04-.27*s.flavor.maillard-.48*s.flavor.burnt-(sauce?.params.concentration||0)*.06+.05*s.gloss);
+ const filter='brightness('+light+') saturate('+(1+s.surface_oil*.55+s.gloss*.19)+') sepia('+Math.min(.85,s.flavor.maillard*.45+brown+(sauce?.params.kind==='soy_paste'?.22:0))+')';
+ for(let j=0;j<ct;j++){
+ let ang=j*2.39996+i*1.52,rad=phase?Math.sqrt((j+.4)/ct)*226:Math.sqrt(j/ct)*85;
+ let x=500+(phase?0:offset*Math.cos(a))+rad*Math.cos(ang), y=395+(phase?0:offset*Math.sin(a))+rad*Math.sin(ang);
+ let w=phase?(small?70:179)*(rand()*.28+.85):ct>1?185:keys.length===1?525:273;
+ if(phase&&k==='egg')w*=1.13;
+ if(k==='peanut'&&phase)w*=1.44;
+ if(cut)w*=Math.max(.7,Math.min(1.16,.85+s.thickness_mm/55));
+ const h=w*(cut?(cut.params.shape==='strip'?.24:cut.symbol==='Slice'?(cooked?.74:.51):.91):1);
+ pieces.push({x,y,w,h,id,s,filter,angle:ct===1?0:rand()*6.28,z:small&&phase?2:rand(),coated:op('Dust')||op('Coat'),beaten:k==='egg'&&op('Beat')&&!heated})
+ }
+ });
+ for(const p of pieces.sort((a,b)=>a.z-b.z)){
+ const {x,y,w,h,s}=p;
+ if(p.beaten){circle(c,x,y,w*.32,'#f3a515');circle(c,x-12,y-11,w*.28,'#ffbe29')}
+ else piece(c,p.id,x,y,w,h,p.angle,p.filter,s);
+ if(p.coated&&!hot)for(let j=0;j<80;j++)circle(c,x+(rand()-.5)*w*.36,y+(rand()-.5)*h*.37,rand()*3,'#fff9');
+ if(hot&&s.gloss>.18&&w>100){c.fillStyle='rgba(255,255,255,'+Math.min(.64,s.gloss*.7)+')';c.beginPath();c.ellipse(x-w*.1,y-h*.09,w*.055,h*.013,p.angle,0,6.29);c.fill()}
+ }
+ if(!only&&hot)for(const t of history){
+ const tags=t.params.kinds||[t.params.kind||t.params.oil_type];
+ for(const item of Array.isArray(tags)?tags:[tags]){
+ let id=({scallion:30,garlic:31,ginger:31,dried_chili:15,duojiao:15,douban:15,sesame:99})[item];if(id==null||t.symbol==='OilFinish')continue;
+ for(let j=0;j<(id===99?54:10);j++){let a=rand()*6.283,r=rand()**.5*230,x=500+r*Math.cos(a),y=395+r*Math.sin(a);
+ if(id===99){c.beginPath();c.ellipse(x,y,5,2.4,a,0,6.29);c.fillStyle='#ffeab9';c.fill()}else piece(c,id,x,y,35,35,a,'none')}
+ }}
+ c.restore();
+}
+async function mount(el,{name,traces,specs}){
+ const token=el.dataset.token=String(Math.random());
+ if(!traces.length){el.replaceChildren();return}
+ try{await ready}catch{el.textContent='素材加载失败，请检查图集。';return}
+ if(el.dataset.token!==token)return;
+ el.innerHTML='<div class="pd-grid"><canvas width="1200" height="960" class="pd-dish"></canvas><div class="pd-side"><small>SFOL　/　食材状态投影</small><h2></h2><strong></strong><p></p><div class="pd-food"></div><button data-save>保存当前图片 ↓</button><em>模拟效果图 · 非实拍</em></div></div><div class="pd-steps"></div>';
+ const q=s=>el.querySelector(s),N=traces.length,steps=q('.pd-steps'),hero=q('.pd-dish'),cn=k=>specs[k]?.name_zh||k;
+ q('h2').textContent=name;
+ let current=N+1;
+ function show(n){
+ current=n;draw(hero,traces,n);
+ const t=traces[n-1],s=n?traces[Math.min(n,N)-1].after:traces[0].before;
+ q('strong').textContent=n===0?'原始食材':n>N?'成品装盘':String(n).padStart(2,'0')+'　'+(t.skipped?'已跳过':label[t.symbol]||t.symbol);
+ q('p').textContent=t? (t.ingredients.map(cn).join('、')+' '+t.summary):n?'根据全部有效步骤合成。':'点击下方工序，观察食材变化。';
+ q('.pd-food').replaceChildren();
+ for(const [k,v] of Object.entries(s)){
+ const row=document.createElement('div'), pic=document.createElement('canvas'),info=document.createElement('span');
+ pic.width=200;pic.height=160;draw(pic,traces,n,k);
+ info.textContent=cn(k)+(cells[k]?'':' · 色块示意')+'\n熟度 '+Math.round(v.done*100)+'%　水分 '+Math.round(v.water*100)+'%　褐变 '+Math.round(v.flavor.maillard*100)+'%';
+ row.append(pic,info);q('.pd-food').append(row)
+ }
+ [...steps.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i)))
+ }
+ for(let i=0;i<N+2;i++){
+ const b=document.createElement('button'),t=traces[i-1];
+ b.textContent=i===0?'原料':i>N?'装盘':i+' '+(label[t.symbol]||t.symbol);
+ b.onclick=()=>show(i);steps.append(b)
+ }
+ q('[data-save]').onclick=()=>{const a=document.createElement('a');a.download=name+'-'+current+'.png';a.href=hero.toDataURL();a.click()};
+ show(N+1)
+}
+return {mount,ready,draw}
+})();

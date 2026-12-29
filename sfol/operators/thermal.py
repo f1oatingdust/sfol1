@@ -25,6 +25,8 @@ def integrate_thermal(
     mode: str,
     toss_hz: float = 1.0,
     contact: str = "bottom",
+    time_factor: float = 1.,
+    phase_oil: float | None = None,
 ) -> dict[str, float]:
     """以固定步长积分单食材的热状态轨迹，返回本次累计变化量。"""
     cal = active_profile()
@@ -38,11 +40,14 @@ def integrate_thermal(
         float(th["thickness_factor_lo"]),
         float(th["thickness_factor_hi"]),
     )
+    if not isinstance(time_factor, (int, float)) or not .4 <= time_factor <= 4:
+        raise OperatorError("热加工时间系数越界")
+    thickness_factor *= time_factor
     steps = max(1, int(math.ceil(duration_s / cal.dt_s)))
     dt = duration_s / steps
     toss_relief = clamp(toss_hz / 2.0, 0.0, 1.0)
     contact_penalty = float(th["contact_pan_penalty"]) if (mode == "pan" and contact == "bottom") else 1.0
-    oil_shield = 1.0 - float(th["oil_shield_coeff"]) * st.surface_oil
+    oil_shield = 1.0 - float(th["oil_shield_coeff"]) * (st.surface_oil if phase_oil is None else phase_oil)
 
     before = (st.done, st.water, st.flavor.get("maillard"), st.flavor.get("burnt"))
 
@@ -96,6 +101,13 @@ def integrate_thermal(
     }
 
 
+def _factor(ctx, key):
+    factors = ctx.params.get("time_factors", {})
+    if not isinstance(factors, dict):
+        raise OperatorError("time_factors 应为食材系数表")
+    return factors.get(key, 1.)
+
+
 class ThermalOperator(Operator):
     phase = "C"
     mode: str = "high"
@@ -103,7 +115,7 @@ class ThermalOperator(Operator):
     def _run(self, ctx: OperatorContext, temp_c: float, duration_s: float, **kwargs: Any) -> OperatorEffect:
         notes = []
         for name, st in ctx.target_states():
-            d = integrate_thermal(st, temp_c, duration_s, self.mode, **kwargs)
+            d = integrate_thermal(st, temp_c, duration_s, self.mode, time_factor=_factor(ctx, name), **kwargs)
             notes.append(f"{name}: Δ熟度 {d['done']:+.2f}, Δ水分 {d['water']:+.2f}, 厚度因子 {d['thickness_factor']:.2f}")
         return OperatorEffect(
             f"{self.name_zh} {temp_c:.0f}°C / {duration_s:.0f}s",
@@ -197,8 +209,8 @@ class DoubleFry(ThermalOperator):
             raise OperatorError("DoubleFry 第二段油温必须高于第一段")
         notes = []
         for name, st in ctx.target_states():
-            d1 = integrate_thermal(st, t1_c, t1_s, "fry1", toss_hz=1.2)
-            d2 = integrate_thermal(st, t2_c, t2_s, "fry2", toss_hz=1.5)
+            d1 = integrate_thermal(st, t1_c, t1_s, "fry1", time_factor=_factor(ctx, name), toss_hz=1.2)
+            d2 = integrate_thermal(st, t2_c, t2_s, "fry2", time_factor=_factor(ctx, name), toss_hz=1.5)
             st.texture.hardness = clamp(st.texture.hardness + 0.14)
             st.texture.springiness = clamp(st.texture.springiness - 0.06)
             st.gloss = clamp(st.gloss + 0.10)

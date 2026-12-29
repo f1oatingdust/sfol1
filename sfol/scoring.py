@@ -169,6 +169,9 @@ class ScoreReport:
             "name": self.name,
             "template": self.template,
             "total": round(self.total, 2),
+            "sensory_base": round(sum(w * self.channels[k] for w, k in
+                                      zip(self.weights, ("color", "aroma", "taste"))), 2),
+            "novelty_bonus": round(self.novelty_lambda * 100 * self.novelty, 2),
             "channels": {k: round(v, 2) for k, v in self.channels.items()},
             "details": {
                 "delta_e": round(self.details.delta_e, 2),
@@ -344,7 +347,7 @@ def explain_report(report: ScoreReport) -> str:
     ch = report.channels
     top_attr = sorted(report.attribution, key=lambda x: abs(x["color"]) + abs(x["aroma"]) + abs(x["taste"]), reverse=True)[:3]
     parts = [
-        f"{report.name}：总分 {report.total:.0f}。",
+        f"{report.name}：排序总分 {report.total:.1f}（含新颖度加成 {report.novelty_lambda * 100 * report.novelty:.1f}，可超过100）。",
         f"色 {ch['color']:.0f}，香 {ch['aroma']:.0f}，味 {ch['taste']:.0f}，新颖度 {report.novelty:.2f}。",
     ]
     if top_attr:

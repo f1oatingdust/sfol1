@@ -103,6 +103,12 @@ def _dish_name(keys: list[str], chain: list[dict[str, Any]]) -> str:
     c_calls = [c for c in chain if c["symbol"] in craft_char]
     mains = [k for k in keys if _role(k, specs) not in ("condiment", "nut")] or list(keys)
     labels = [_short_name(k, specs) for k in mains]
+    for i, key in enumerate(mains):
+        if _role(key, specs) == "meat":
+            cut = next((c["symbol"] for c in reversed(chain)
+                        if c["symbol"] in ("Slice", "Dice") and key in c["ingredients"]), None)
+            if cut:
+                labels[i] = labels[i].rstrip("片块丁") + ("丁" if cut == "Dice" else "片")
     if not mains:
         return f"{prefix}自由组合"
     if len(mains) == 1:
@@ -129,9 +135,17 @@ def _allowed_c_symbols(template_key: str) -> list[str]:
     return pool
 
 
-def _sample_c(symbol: str, targets: list[str], specs: dict[str, Any], rng: random.Random) -> dict[str, Any]:
+def _prepared_mm(key, specs, prep):
+    for c in reversed(prep):
+        if key in c["ingredients"] and c["symbol"] in ("Slice", "Dice"):
+            param = "size_mm" if c["symbol"] == "Dice" else "thickness_mm"
+            return float(c["params"][param])
+    return specs[key].initial.thickness_mm
+
+
+def _sample_c(symbol: str, targets: list[str], specs: dict[str, Any], rng: random.Random, prep=()) -> dict[str, Any]:
     roles = {_role(k, specs) for k in targets}
-    avg_th = sum(specs[k].initial.thickness_mm for k in targets) / max(1, len(targets))
+    avg_th = sum(_prepared_mm(k, specs, prep) for k in targets) / max(1, len(targets))
     thick_scale = clamp((max(3.0, avg_th) / 6.0) ** 0.8, 0.75, 1.8)
     if symbol == "StirFry_high":
         base = 36 if roles & {"veg", "fungi"} and not roles & {"meat", "tofu"} else 60
@@ -143,7 +157,7 @@ def _sample_c(symbol: str, targets: list[str], specs: dict[str, Any], rng: rando
     if symbol == "PanFry":
         dur = round(rng.uniform(75, 125) * thick_scale)
         return _call(symbol, targets, {"temp_c": round(rng.uniform(172, 188)), "duration_s": dur, "contact": "bottom"})
-    return _call(symbol, targets, {"t1_c": round(rng.uniform(158, 172)), "t1_s": round(rng.uniform(55, 90)), "t2_c": round(rng.uniform(192, 205)), "t2_s": round(rng.uniform(22, 36))})
+    return _call(symbol, targets, {"t1_c": round(rng.uniform(158, 172)), "t1_s": round(rng.uniform(55, 90) * thick_scale), "t2_c": round(rng.uniform(192, 205)), "t2_s": round(rng.uniform(22, 36))})
 
 
 def _sample_prep(key: str, rng: random.Random, salt_scale: float = 1.0) -> list[dict[str, Any]]:
@@ -153,7 +167,7 @@ def _sample_prep(key: str, rng: random.Random, salt_scale: float = 1.0) -> list[
     if role == "egg":
         out.append(_call("Beat", [key], {"duration_s": round(rng.uniform(15, 25))}))
     elif role == "meat":
-        if key != "pork_mince":
+        if specs[key].form == "solid":
             if rng.random() < 0.72:
                 lo, hi = (5.0, 11.0) if key in ("fish_fillet", "sea_bass", "hairtail", "chicken_thigh") else (2.5, 5.5)
                 out.append(_call("Slice", [key], {"thickness_mm": round(rng.uniform(lo, hi), 1)}))
@@ -172,8 +186,9 @@ def _sample_prep(key: str, rng: random.Random, salt_scale: float = 1.0) -> list[
         if rng.random() < 0.35:
             out.append(_call("Dust", [key], {"starch_pct": round(rng.uniform(3, 5), 1)}))
     elif role in ("veg", "root", "fungi"):
-        th = round(rng.uniform(4, 9) if role != "root" else rng.uniform(4, 8), 1)
-        out.append(_call("Dice", [key], {"size_mm": round(rng.uniform(10, 18), 1)}) if rng.random() < 0.25 else _call("Slice", [key], {"thickness_mm": th}))
+        if specs[key].form == "solid":
+            th = round(rng.uniform(4, 9) if role != "root" else rng.uniform(4, 8), 1)
+            out.append(_call("Dice", [key], {"size_mm": round(rng.uniform(10, 18), 1)}) if rng.random() < 0.25 else _call("Slice", [key], {"thickness_mm": th}))
         hard = key in ("potato", "carrot", "green_bean", "yardlong_bean", "lotus_root", "sweet_potato", "snow_peas", "broccoli", "cauliflower", "bitter_melon")
         if hard and rng.random() < 0.45:
             out.append(_call("Blanch", [key], {"temp_c": round(rng.uniform(95, 99)), "duration_s": round(rng.uniform(25, 55))}))
@@ -255,7 +270,7 @@ def _synthesize_primitives(
                 w *= 3.5 if s == "StirFry_high" else (2.0 if s == "StirFry_dry" else 0.4)
             weights.append(w)
         sym = rng.choices(allowed_c, weights=weights, k=1)[0]
-        chain.append(_sample_c(sym, g, specs, rng))
+        chain.append(_sample_c(sym, g, specs, rng, chain))
 
     if len(groups) > 1 and rng.random() < 0.45:
         chain.append(_call("StirFry_high", list(mains), {"temp_c": round(rng.uniform(180, 192)), "duration_s": round(rng.uniform(16, 28)), "toss_hz": 1.5}))
@@ -331,7 +346,7 @@ def _mutate_primitives(
         if idxs:
             i = rng.choice(idxs)
             targets = cand[i]["ingredients"] or [k for k in keys if _role(k, specs) not in ("condiment", "nut")]
-            cand[i] = _sample_c(rng.choice(allowed_c), list(targets), specs, rng)
+            cand[i] = _sample_c(rng.choice(allowed_c), list(targets), specs, rng, cand)
     elif action == "season":
         pick = rng.choice(["Finish", "Thicken", "Sauce"])
         has = [i for i, c in enumerate(cand) if c["symbol"] == pick]
@@ -384,6 +399,24 @@ def _signature(chain: list[dict[str, Any]]) -> str:
         f"{c['symbol']}({','.join(c['ingredients'])}){json.dumps(c.get('params', {}), sort_keys=True, ensure_ascii=False)}"
         for c in chain
     )
+
+
+def _thermal_key(chain: list[dict[str, Any]]) -> tuple:
+    """保留加工先后与分锅方式，忽略同锅顺序、调味和参数微调。"""
+    return tuple((c["symbol"], tuple(sorted(c["ingredients"])))
+                 for c in chain if get_operator(c["symbol"]).phase == "C")
+
+
+def _serving_notes(keys, chain, specs):
+    notes = [specs[k].name_zh + "：" + specs[k].prep_hint + "。" for k in keys if specs[k].prep_hint]
+    groups = [set(group) for _, group in _thermal_key(chain)]
+    if len(groups) > 1 and any(g != groups[0] for g in groups):
+        notes.append("分批热加工时，先完成的一批盛出备用，合炒或统一调味时回锅。")
+    nuts = [specs[k].name_zh for k in keys if _role(k, specs) == "nut"
+            and not any(k in g for g in groups)]
+    if nuts:
+        notes.append("另备熟制的" + "、".join(nuts) + "，临出锅拌入以保留脆感。")
+    return notes
 
 
 def _struct_key(chain: list[dict[str, Any]]) -> tuple:
@@ -536,6 +569,7 @@ def generate_candidates(
     profile: NutritionProfile | dict[str, Any] | None = None,
     use_assays: bool = False,
     seed: int | None = None,
+    solve_time: bool = False,
 ) -> list[dict[str, Any]]:
     """从算子原语自由组合、搜索、剪枝、评分并定向修复新菜候选（不使用预置菜谱）。"""
     specs = load_ingredients()
@@ -596,12 +630,23 @@ def generate_candidates(
             evaluate_and_collect(child, m_label)
 
     # 3) 定向修复头部候选并优先返回结构多样的可行组合
-    top = sorted(scored_pool.values(), key=lambda r: -r["report"].total)[: max(count * 4, 16)]
+    ranked = sorted(scored_pool.values(), key=lambda r: -r["report"].total)
+    limit = max(count * 4, 16)
+    top = ranked[:limit]
+    routes = {_thermal_key(item["chain"]) for item in top}
+    for item in ranked[limit:]:
+        if len(routes) >= count or item["report"].total < ranked[0]["report"].total - 5:
+            break
+        route = _thermal_key(item["chain"])
+        if route not in routes:
+            routes.add(route)
+            top.append(item)
     results: list[dict[str, Any]] = []
     seen_struct: set[tuple] = set()
     seen_sig: set[str] = set()
 
     repaired_items: list[tuple[str, list[dict[str, Any]], ScoreReport, list[str]]] = []
+    timing = {}
     for item in top:
         init_v = check_constraints(keys, item["chain"], template, use_assays=use_assays)
         repaired, report = _iterative_repair(
@@ -609,25 +654,44 @@ def generate_candidates(
         )
         if report.violations or (strict_nut and report.nutrition and not report.nutrition["compliant"]):
             continue
+        if solve_time:
+            from sfol.timing import solve_chain
+            solved = solve_chain(keys, repaired, use_assays=use_assays)
+            if solved is None:
+                continue
+            repaired, details = solved
+            report, _ = evaluate_recipe(_dish_name(keys, repaired), keys, repaired, template,
+                novelty_lambda=novelty_lambda, check_feasibility=True, profile=prof, use_assays=use_assays)
+            if report.violations or (strict_nut and report.nutrition and not report.nutrition["compliant"]):
+                continue
+            timing[_signature(repaired)] = details
         repaired_items.append((item["mode"], repaired, report, init_v))
 
-    for require_new_struct in (True, False):
+    repaired_items.sort(key=lambda item: -item[2].total)
+    seen_routes = set()
+    for priority in ("thermal", "structure", "fallback"):
         for m_label, chain, report, init_v in repaired_items:
             sig = _signature(chain)
             skey = _struct_key(chain)
-            if sig in seen_sig or (require_new_struct and skey in seen_struct):
+            route = _thermal_key(chain)
+            if priority == "thermal" and (route in seen_routes or
+                    report.total < repaired_items[0][2].total - 5):
                 continue
+            if sig in seen_sig or (priority == "structure" and skey in seen_struct):
+                continue
+            seen_routes.add(route)
             seen_sig.add(sig)
             seen_struct.add(skey)
             results.append({
                 "name": _dish_name(keys, chain),
+                **({"timing": timing[sig]} if solve_time else {}),
                 "mode": m_label,
                 "ingredients": keys,
                 "template": template,
                 "calls": chain,
                 "score": report.as_dict(),
                 "initial_violations": init_v,
-                "explanation": explain_report(report),
+                "explanation": explain_report(report) + "".join(_serving_notes(keys, chain, specs)),
             })
             if len(results) >= max(1, count):
                 break

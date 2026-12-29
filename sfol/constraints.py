@@ -47,6 +47,14 @@ def check_constraints(
     if violations:
         return violations
 
+    for call in chain:
+        for key in call.ingredients or keys:
+            spec = specs[key]
+            if spec.form != "solid" and call.symbol in ("Dice", "Slice"):
+                violations.append(f"形态冲突：{spec.name_zh} 默认不使用 {call.symbol}，建议{spec.prep_hint}")
+            if spec.form == "liquid" and call.symbol in ("Blanch", "Dust", "Coat", "DoubleFry"):
+                violations.append(f"形态冲突：液态的{spec.name_zh}不适用 {call.symbol}")
+
     # 1. 热力学兼容
     if template.maillard_target > 0.55 and "StirFry_slide" in symbols:
         violations.append(

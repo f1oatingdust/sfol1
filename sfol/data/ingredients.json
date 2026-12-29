@@ -237,6 +237,7 @@
       "note": "低脂易柴，上浆滑炒可保水"
     },
     "shrimp": {
+      "form": "whole",
       "name_zh": "虾仁",
       "category": "水产",
       "initial": {
@@ -276,6 +277,7 @@
       "note": "高弹性，过度加热急剧变韧；需去腥"
     },
     "egg": {
+      "form": "liquid",
       "name_zh": "鸡蛋液",
       "category": "蛋类",
       "initial": {
@@ -588,6 +590,7 @@
       "note": "鸟苷酸带来鲜味，煸炒浓缩香气"
     },
     "bok_choy": {
+      "form": "leaf",
       "name_zh": "上海青",
       "category": "蔬菜",
       "initial": {
@@ -744,6 +747,7 @@
       "note": "家常常见食材；初始含水率约 67%（文献/同类均值估算）"
     },
     "pork_mince": {
+      "form": "minced",
       "name_zh": "猪肉末",
       "category": "肉类",
       "initial": {
@@ -1134,6 +1138,7 @@
       "note": "家常常见食材；初始含水率约 80%（文献/同类均值估算）"
     },
     "clam": {
+      "form": "whole",
       "name_zh": "花蛤",
       "category": "水产",
       "initial": {
@@ -1329,6 +1334,7 @@
       "note": "家常常见食材；初始含水率约 72%（文献/同类均值估算）"
     },
     "napa_cabbage": {
+      "form": "leaf",
       "name_zh": "大白菜",
       "category": "蔬菜",
       "initial": {
@@ -1368,6 +1374,7 @@
       "note": "家常常见食材；初始含水率约 95%（文献/同类均值估算）"
     },
     "baby_cabbage": {
+      "form": "leaf",
       "name_zh": "娃娃菜",
       "category": "蔬菜",
       "initial": {
@@ -1407,6 +1414,7 @@
       "note": "家常常见食材；初始含水率约 94%（文献/同类均值估算）"
     },
     "cabbage": {
+      "form": "leaf",
       "name_zh": "包菜",
       "category": "蔬菜",
       "initial": {
@@ -1446,6 +1454,7 @@
       "note": "家常常见食材；初始含水率约 92%（文献/同类均值估算）"
     },
     "broccoli": {
+      "form": "floret",
       "name_zh": "西兰花",
       "category": "蔬菜",
       "initial": {
@@ -1485,6 +1494,7 @@
       "note": "家常常见食材；初始含水率约 89%（文献/同类均值估算）"
     },
     "cauliflower": {
+      "form": "floret",
       "name_zh": "花菜",
       "category": "蔬菜",
       "initial": {
@@ -1524,6 +1534,7 @@
       "note": "家常常见食材；初始含水率约 90%（文献/同类均值估算）"
     },
     "spinach": {
+      "form": "leaf",
       "name_zh": "菠菜",
       "category": "蔬菜",
       "initial": {
@@ -1563,6 +1574,7 @@
       "note": "家常常见食材；初始含水率约 91%（文献/同类均值估算）"
     },
     "lettuce": {
+      "form": "leaf",
       "name_zh": "生菜",
       "category": "蔬菜",
       "initial": {
@@ -1602,6 +1614,7 @@
       "note": "家常常见食材；初始含水率约 95%（文献/同类均值估算）"
     },
     "water_spinach": {
+      "form": "leaf",
       "name_zh": "空心菜",
       "category": "蔬菜",
       "initial": {
@@ -1641,6 +1654,7 @@
       "note": "家常常见食材；初始含水率约 92%（文献/同类均值估算）"
     },
     "chives": {
+      "form": "leaf",
       "name_zh": "韭菜",
       "category": "蔬菜",
       "initial": {

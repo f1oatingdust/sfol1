@@ -98,6 +98,8 @@ def _describe_call(call, specs: dict[str, Any]) -> tuple[str, str, float, str]:
 
     if sym == "Slice":
         mm = _num(p, "thickness_mm", 5.0)
+        if p.get("shape") == "strip":
+            return f"将{t}切成截面约 {mm:g} × {mm:g} mm 的长条。", "尽量粗细一致", 0.0, "prep"
         hint = "厚薄尽量切一致；切得越薄，下锅熟得越快，受热时间要相应缩短"
         return f"将{t}切成约 {_thickness_text(mm)}厚的薄片（刀工备料参考约 1–2 分钟）。", hint, 0.0, "prep"
 
@@ -176,7 +178,7 @@ def _describe_call(call, specs: dict[str, Any]) -> tuple[str, str, float, str]:
     if sym == "StirFry_slide":
         temp = _num(p, "temp_c", 150.0)
         sec = _num(p, "duration_s", 60.0)
-        text = f"锅里留底油，保持中油温约 {temp:g}°C，下{t}滑炒约 {sec:g} 秒（约 1 分钟），轻轻推散至全部变色滑嫩。"
+        text = f"锅里留底油，保持中油温约 {temp:g}°C，下{t}滑炒约 {sec:g} 秒，轻轻推散至全部变色滑嫩。"
         hint = "滑炒油温不宜过高，避免脱浆；观察食材刚断生即出锅或转下一步"
         return text, hint, sec, "cook"
 
@@ -252,6 +254,34 @@ def _describe_call(call, specs: dict[str, Any]) -> tuple[str, str, float, str]:
     raise ValueError(f"无法投影未知算子：{sym}")
 
 
+def _batch_plan(tagged, keys, specs):
+    """单锅串行时间轴。等待仅含其他批次的标称热加工时间。"""
+    events = []
+    held = {}
+    clock = 0.0
+    hot = [(i, c) for i, (_, c, stage) in enumerate(tagged) if stage == "cook"]
+    for pos, (idx, call) in enumerate(hot):
+        group = list(dict.fromkeys(call.ingredients or keys))
+        if pos + 1 < len(hot):
+            nxt = hot[pos + 1][1].ingredients or keys
+        else:
+            nxt = group
+        for k in group:
+            if k in held:
+                events.append((idx, "return", k, clock - held.pop(k)))
+        clock += _describe_call(call, specs)[2]
+        for k in group:
+            if k not in nxt or call.symbol == "DoubleFry":
+                held[k] = clock
+                if call.symbol != "DoubleFry":
+                    events.append((idx, "hold", k, 0))
+    if hot and hot[-1][0] + 1 < len(tagged):
+        idx = hot[-1][0] + 1
+        for k, start in held.items():
+            events.append((idx, "return" if tagged[idx][2] == "sauce" else "combine", k, clock - start))
+    return events
+
+
 def project_recipe(
     name: str,
     ingredients: Iterable[str],
@@ -286,10 +316,23 @@ def project_recipe(
     tagged = [(idx, c, _stage_of(c)) for idx, c in enumerate(chain)]
     tagged.sort(key=lambda item: (_STAGE_ORDER[item[2]], item[0]))
 
+    events = _batch_plan(tagged, keys, specs)
     buckets = {"prep": 0.0, "marinate": 0.0, "aroma": 0.0, "cook": 0.0, "finish": 0.0}
     steps = []
     for i, (_, c, stage_key) in enumerate(tagged, start=1):
         text, hint, duration_s, bucket = _describe_call(c, specs)
+        before, after = [], []
+        for idx, action, key, wait in events:
+            if idx != i - 1:
+                continue
+            label = specs[key].name_zh
+            if action == "hold":
+                after.append(f"将{label}盛出备用。")
+            else:
+                verb = "回锅" if action == "return" else "合盘"
+                delay = f"（其间其他批次加热约 {wait:g} 秒）" if wait else ""
+                before.append(f"将{label}{verb}{delay}。")
+        text = "".join(before) + text + "".join(after)
         buckets[bucket] = buckets.get(bucket, 0.0) + duration_s
         steps.append({
             "index": i,
@@ -338,6 +381,12 @@ def project_recipe(
             seasonings.append("水淀粉")
 
     tips: list[str] = []
+    if events:
+        tips.append("按单锅分批估算，等待未计入换油、升温和装盘用时，也未模拟离锅降温。")
+    for k in keys:
+        if specs[k].category == "坚果" and not any(stage == "cook" and
+                (not c.ingredients or k in c.ingredients) for _, c, stage in tagged):
+            tips.append(f"另备熟制的{specs[k].name_zh}，临出锅拌入。")
     syms = {c.symbol for c in chain}
     if "Blanch" in syms:
         tips.append("焯水食材出锅后迅速过冷水或摊凉沥干，能护住翠绿颜色与脆度。")
@@ -370,7 +419,8 @@ def project_recipe(
         "【食材准备】",
     ]
     for item in prep_ingredients:
-        lines.append(f"- {item['name_zh']} 约 {item['serving_g']}g（{item['role']}）")
+        prep = specs[item["key"]].prep_hint
+        lines.append(f"- {item['name_zh']} 约 {item['serving_g']}g（{item['role']}）" + prep)
     if seasonings:
         lines.append(f"- 调味料参考：{'、'.join(seasonings)}")
     lines.append("")
@@ -391,6 +441,8 @@ def project_recipe(
         "template": template,
         "template_name_zh": tpl.name_zh,
         "overview": overview,
+        "batch_events": [{"step": idx + 1, "action": action, "ingredient": k,
+                          "wait_s": round(wait, 2)} for idx, action, k, wait in events],
         "ingredients_list": prep_ingredients,
         "seasonings": seasonings,
         "estimated_times": times,

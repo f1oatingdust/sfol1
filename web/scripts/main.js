@@ -390,6 +390,7 @@
         }),
       });
       state.evaluation = data;
+      foodLab.mount($("plate-view"),{name:state.currentName,traces:data.traces,specs:state.ingredients});
       renderScores(data.report, data.explanation);
       renderStepDetail();
       await loadWorkflow();

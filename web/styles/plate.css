@@ -1,0 +1,12 @@
+#plate-view{color:#f5f0e2;background:#202820;border-radius:20px;overflow:hidden;container-type:inline-size}
+.pd-grid{display:grid;grid-template-columns:58% 42%;align-items:center}
+.pd-dish{width:100%;display:block}
+.pd-side{padding:22px;line-height:1.55}.pd-side small,.pd-side strong{color:#f3bd71;letter-spacing:1px}.pd-side h2{font:700 clamp(21px,3cqw,35px)/1.25 "Noto Serif SC",serif;margin:12px 0 22px}.pd-side p{color:#d5d9c9;font-size:14px;margin:6px 0 16px}.pd-side em{display:block;font:12px sans-serif;color:#acb59f;margin-top:12px}
+.pd-food>div{display:flex;align-items:center;gap:12px;border-top:1px solid #ffffff23;padding:9px 0;white-space:pre-line;font-size:13px}
+.pd-food canvas{width:78px;border-radius:10px}
+#plate-view button{background:#ffffff0b;color:inherit;border:1px solid #ffffff28;border-radius:9px;padding:10px 13px;font:14px sans-serif;cursor:pointer}
+#plate-view button:hover{border-color:#e4b570}
+#plate-view button[aria-pressed=true],#plate-view [data-save]{background:#eebd7b;color:#262417}
+#plate-view [data-save]{margin-top:12px}
+.pd-steps{display:flex;flex-wrap:wrap;gap:7px;padding:18px;border-top:1px solid #ffffff21}
+@container(max-width:720px){.pd-grid{grid-template-columns:100%}.pd-side{padding:16px}.pd-side h2{margin:5px 0 12px}.pd-food canvas{width:62px}.pd-steps{padding:12px}}

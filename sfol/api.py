@@ -48,6 +48,8 @@ class EvaluateRequest(BaseModel):
 
 
 class GenerateRequest(BaseModel):
+    solve_time: bool = False
+    seed: int | None = None
     core_ingredients: list[str] = Field(min_length=1)
     template: str = "duojiao"
     mode: str = "auto"
@@ -236,6 +238,7 @@ def generate(req: GenerateRequest) -> dict[str, Any]:
             req.core_ingredients,
             req.template,
             mode=req.mode,
+            solve_time=req.solve_time, seed=req.seed,
             count=req.count,
             novelty_lambda=req.novelty_lambda,
             profile=prof,

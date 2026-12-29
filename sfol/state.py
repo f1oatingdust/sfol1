@@ -200,6 +200,13 @@ class IngredientSpec:
     initial: FoodState
     note: str = ""
 
+    form: str = "solid"
+
+    @property
+    def prep_hint(self) -> str:
+        return {"leaf": "洗净沥干，大片撕开或切段", "floret": "分成大小相近的小朵",
+                "whole": "清理后保留整形", "minced": "拨散肉末", "liquid": "按液态备料"}.get(self.form, "")
+
     def instantiate(self) -> FoodState:
         return self.initial.clone()
 
@@ -240,6 +247,7 @@ def load_ingredients() -> dict[str, IngredientSpec]:
             category=val["category"],
             initial=FoodState.from_dict(val["initial"]),
             note=val.get("note", ""),
+            form=val.get("form", "solid"),
         )
         for key, val in raw.items()
     }
