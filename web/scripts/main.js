@@ -390,7 +390,7 @@
         }),
       });
       state.evaluation = data;
-      foodLab.mount($("plate-view"),{name:state.currentName,traces:data.traces,specs:state.ingredients});
+      foodLab.mount($("plate-view"),{name:state.currentName,traces:data.traces,specs:state.ingredients,assays:state.assays?.items});
       renderScores(data.report, data.explanation);
       renderStepDetail();
       await loadWorkflow();

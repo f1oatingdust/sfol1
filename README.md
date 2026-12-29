@@ -128,3 +128,9 @@ python scripts/cut_demo.py cuts.html
 每组按单一食材 200 克、最短边 6 毫米、名义功率 1800 W 求解。土豆、胡萝卜、嫩豆腐分别采用切片、切条、切丁，再煎制、爆炒或复炸。复炸显示两段标称加热时间之和。长条通过 Slice 的 shape=strip 指定。选时为实验近似，未经过实物标定。
 
 调用 /api/generate 可传 solve_time=true 启用实验选时，并传 seed 固定采样。默认保留原版选时。要从生成结果批量导出离线演示，使用 `python scripts/visual_demo.py input.json output.html`，输入为 JSON 数组，每项的 output 为候选数组，候选包含 name、ingredients 和 calls。
+
+## 第六阶段 · 切面材质与肉类形变
+
+用 `python scripts/material_demo.py material.html` 生成离线材质对照页。在线工作台与离线页共用 `web/scripts/material.js`。渲染层读取算子执行轨迹及食材库的脂肪、蛋白质参考值，绘制切面纹理。依赖方向是热学模拟到视觉展示，图像不会反向影响求解、评价或营养计算。
+
+在原有 11 种植物及豆制品切面上增加组织、孔隙或籽粒细节。切片、切条或切丁的猪里脊、猪梅花肉、五花肉、牛里脊、肥牛卷、鸡胸肉（两种条目）和鸡腿肉使用不规则轮廓、生熟色过渡及肌理。未切配食材与其他类别继续使用图集或色块。以上均为材质示意，纹理、脂肪分布及颜色未经实测标定，不能用于判断食品安全。
