@@ -19,6 +19,66 @@ function piece(c,id,x,y,w,h,angle,filter,s){
  }
  c.restore()
 }
+// Cut faces stay in local coordinates. Moisture and heat deform their boundaries.
+const flesh={
+ potato:['#fff1ba','#a87436'],sweet_potato:['#ffbb51','#953c3c'],
+ carrot:['#ff8b21','#dd5315'],radish:['#fffdea','#dfdeca'],
+ pumpkin:['#ffae32','#48653c'],yam:['#fffbe6','#ceac81'],
+ eggplant:['#fff2bf','#401e46'],zucchini:['#e8efae','#41712d'],
+ cucumber:['#e5f6b6','#42762c'],tofu:['#fff6dc','#ebd9b4'],firm_tofu:['#ffefcc','#e2c499']
+};
+function cutFace(c,p){
+ const {x,y,w,angle,s,key,shape,loss,noise,initial}=p;
+ const strip=shape==='strip',dice=shape==='dice',bean=key.includes('tofu');
+ const browning=Math.min(1,Math.max(0,s.flavor.maillard-initial.flavor.maillard)*1.5+s.flavor.burnt);
+ const oil=Math.min(1,s.surface_oil+s.gloss*.6);
+ let seed=noise;
+ const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const [base,skin]=flesh[key];
+ const W=w*(strip?1.35:dice?.62:.87),H=strip?W*.14:dice?W*.82:W*(bean?.62:.73);
+ const depth=dice?W*.26:Math.min(H*.52,Math.max(4,s.thickness_mm*1.6));
+ const bend=(noise%2?1:-1)*W*(strip?.26:.09)*(loss+s.done*.22);
+ const path=new Path2D();
+ if(strip||dice||bean){
+  path.moveTo(-W/2,-H/2);
+  path.quadraticCurveTo(0,-H/2+bend,W/2,-H/2);
+  path.lineTo(W/2,H/2);
+  path.quadraticCurveTo(0,H/2+bend*1.24,-W/2,H/2);
+ }else{
+  for(let i=0;i<80;i++){
+   const a=i*Math.PI/40,r=.5+.023*Math.sin(3*a+noise)+.016*Math.cos(5*a+noise);
+   path.lineTo(W*r*Math.cos(a),H*r*Math.sin(a)+bend*Math.cos(a)**2)
+  }
+ }
+ path.closePath();
+ c.save();c.translate(x,y);c.rotate(angle);
+ c.lineJoin='round';
+ c.save();c.translate(depth*Math.sin(angle),depth*Math.cos(angle));c.shadowColor='#220e0099';c.shadowBlur=12;c.shadowOffsetY=6;
+ c.fillStyle=skin;c.fill(path);c.restore();
+ for(let d=Math.ceil(depth);d>0;d-=1){
+  c.save();c.translate(d*Math.sin(angle),d*Math.cos(angle));c.fillStyle=dice||strip?base:skin;c.fill(path);
+  c.fillStyle='rgba(69,29,4,'+(.15+.28*d/depth+browning*.16)+')';c.fill(path);c.restore()
+ }
+ c.fillStyle=base;c.fill(path);c.clip(path);
+ const g=c.createLinearGradient(-W/3,-H/2,W/4,H/2);
+ g.addColorStop(0,'#ffffff60');g.addColorStop(.58,'#ffd1740a');g.addColorStop(1,'#984d173a');
+ c.fillStyle=g;c.fill(path);
+ c.fillStyle='rgba(186,79,6,'+Math.min(.8,browning*.54+loss*.42)+')';c.fill(path);
+ c.lineWidth=Math.max(2,depth*.34);c.strokeStyle='rgba(132,49,6,'+(.1+.58*browning)+')';c.stroke(path);
+ // Stable pores and caramelized patches, independent of the plate layout.
+ for(let i=0;i<125;i++){
+  const u=(random()-.5)*W,v=(random()-.5)*H,r=random();
+  circle(c,u,v,.4+r*1.6,i%2?'#ffffff49':'#8c4f1228');
+  if(r<browning*.45){
+   const spot=c.createRadialGradient(u,v,0,u,v,3+W*r*.22);
+   spot.addColorStop(0,'#7127089c');spot.addColorStop(1,'#c9510800');circle(c,u,v,3+W*r*.22,spot)
+  }
+ }
+ c.lineWidth=2+oil*3;c.strokeStyle='rgba(255,255,255,'+(.17+oil*.6)+')';
+ c.beginPath();c.moveTo(-W*.31,-H*.32);c.quadraticCurveTo(-W*.24,-H*.36+bend*.28,-W*.09,-H*.34+bend*.4);c.stroke();
+ c.restore()
+}
+
 function draw(canvas,traces,n,only){
  const c=canvas.getContext('2d'),N=traces.length, final=n>N,history=traces.slice(0,n).filter(t=>!t.skipped);
  const states=n?traces[Math.min(n,N)-1].after:traces[0].before;
@@ -43,10 +103,14 @@ function draw(canvas,traces,n,only){
  const pieces=[];
  keys.forEach((k,i)=>{
  const s=states[k],own=history.filter(t=>!t.ingredients.length||t.ingredients.includes(k)),op=x=>own.find(t=>t.symbol===x);
- const heated=own.some(t=>t.phase==='C'),cooked=heated||!!op('Blanch'), cut=op('Slice')||op('Dice'),pair=cells[k];
+ const heated=own.some(t=>t.phase==='C'),cooked=heated||!!op('Blanch'), cut=own.filter(t=>['Slice','Dice'].includes(t.symbol)).at(-1),pair=cells[k];
+ const initial=traces[0].before[k];
+ const loss=Math.max(0,Math.min(1,1-s.water/Math.max(.01,initial.water)));
+ const shape=cut?.symbol==='Dice'?'dice':cut?.params.shape||'slice';
+ const geometry=!!(cut&&flesh[k]);
  const small=['peanut','duojiao'].includes(k);
  const id=pair?.[cooked?1:0];
- const phase=hot&&!only,ct=small?(phase?13:1):phase?Math.ceil(29/Math.max(1,primary.length)):cut?5:1;
+ const phase=hot&&!only,ct=small?(phase?13:1):phase?Math.ceil((geometry&&shape!=='slice'?42:29)/Math.max(1,primary.length)):cut?5:1;
  const a=i*2*Math.PI/keys.length+Math.PI,offset=keys.length===1?0:keys.length===2?143:168;
  const heat=own.filter(t=>t.phase==='C').at(-1)?.symbol;
  const brown=({DoubleFry:.25,StirFry_dry:.2,PanFry:.13,StirFry_high:.06})[heat]||0;
@@ -59,16 +123,18 @@ function draw(canvas,traces,n,only){
  if(phase&&k==='egg')w*=1.13;
  if(k==='peanut'&&phase)w*=1.44;
  if(cut)w*=Math.max(.7,Math.min(1.16,.85+s.thickness_mm/55));
+ w*=1-.28*loss-.045*Math.max(0,s.done-initial.done);
  const h=w*(cut?(cut.params.shape==='strip'?.24:cut.symbol==='Slice'?(cooked?.74:.51):.91):1);
- pieces.push({x,y,w,h,id,s,filter,angle:ct===1?0:rand()*6.28,z:small&&phase?2:rand(),coated:op('Dust')||op('Coat'),beaten:k==='egg'&&op('Beat')&&!heated})
+ pieces.push({x,y,w,h,id,s,filter,geometry,key:k,loss,shape,initial,noise:(j+1)*137+i*71,angle:ct===1?0:rand()*6.28,z:small&&phase?2:rand(),coated:op('Dust')||op('Coat'),beaten:k==='egg'&&op('Beat')&&!heated})
  }
  });
  for(const p of pieces.sort((a,b)=>a.z-b.z)){
  const {x,y,w,h,s}=p;
- if(p.beaten){circle(c,x,y,w*.32,'#f3a515');circle(c,x-12,y-11,w*.28,'#ffbe29')}
+ if(p.geometry)cutFace(c,p);
+ else if(p.beaten){circle(c,x,y,w*.32,'#f3a515');circle(c,x-12,y-11,w*.28,'#ffbe29')}
  else piece(c,p.id,x,y,w,h,p.angle,p.filter,s);
  if(p.coated&&!hot)for(let j=0;j<80;j++)circle(c,x+(rand()-.5)*w*.36,y+(rand()-.5)*h*.37,rand()*3,'#fff9');
- if(hot&&s.gloss>.18&&w>100){c.fillStyle='rgba(255,255,255,'+Math.min(.64,s.gloss*.7)+')';c.beginPath();c.ellipse(x-w*.1,y-h*.09,w*.055,h*.013,p.angle,0,6.29);c.fill()}
+ if(!p.geometry&&hot&&s.gloss>.18&&w>100){c.fillStyle='rgba(255,255,255,'+Math.min(.64,s.gloss*.7)+')';c.beginPath();c.ellipse(x-w*.1,y-h*.09,w*.055,h*.013,p.angle,0,6.29);c.fill()}
  }
  if(!only&&hot)for(const t of history){
  const tags=t.params.kinds||[t.params.kind||t.params.oil_type];
@@ -91,20 +157,20 @@ async function mount(el,{name,traces,specs}){
  function show(n){
  current=n;draw(hero,traces,n);
  const t=traces[n-1],s=n?traces[Math.min(n,N)-1].after:traces[0].before;
- q('strong').textContent=n===0?'原始食材':n>N?'成品装盘':String(n).padStart(2,'0')+'　'+(t.skipped?'已跳过':label[t.symbol]||t.symbol);
+ q('strong').textContent=n===0?'原始食材':n>N?'成品装盘':String(n).padStart(2,'0')+'　'+(t.skipped?'已跳过':(t.symbol==='Slice'&&t.params.shape==='strip'?'切条':label[t.symbol])||t.symbol);
  q('p').textContent=t? (t.ingredients.map(cn).join('、')+' '+t.summary):n?'根据全部有效步骤合成。':'点击下方工序，观察食材变化。';
  q('.pd-food').replaceChildren();
  for(const [k,v] of Object.entries(s)){
  const row=document.createElement('div'), pic=document.createElement('canvas'),info=document.createElement('span');
  pic.width=200;pic.height=160;draw(pic,traces,n,k);
- info.textContent=cn(k)+(cells[k]?'':' · 色块示意')+'\n熟度 '+Math.round(v.done*100)+'%　水分 '+Math.round(v.water*100)+'%　褐变 '+Math.round(v.flavor.maillard*100)+'%';
+ info.textContent=cn(k)+(cells[k]?'':flesh[k]&&n?' · 几何示意':' · 色块示意')+'\n熟度 '+Math.round(v.done*100)+'%　水分 '+Math.round(v.water*100)+'%　褐变 '+Math.round(v.flavor.maillard*100)+'%';
  row.append(pic,info);q('.pd-food').append(row)
  }
  [...steps.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i)))
  }
  for(let i=0;i<N+2;i++){
  const b=document.createElement('button'),t=traces[i-1];
- b.textContent=i===0?'原料':i>N?'装盘':i+' '+(label[t.symbol]||t.symbol);
+ b.textContent=i===0?'原料':i>N?'装盘':i+' '+((t.symbol==='Slice'&&t.params.shape==='strip'?'切条':label[t.symbol])||t.symbol);
  b.onclick=()=>show(i);steps.append(b)
  }
  q('[data-save]').onclick=()=>{const a=document.createElement('a');a.download=name+'-'+current+'.png';a.href=hero.toDataURL();a.click()};
