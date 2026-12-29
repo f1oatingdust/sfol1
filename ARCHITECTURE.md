@@ -52,7 +52,7 @@ data/*.json ──> state.py ──> assays.py ──> engine.py ──> constra
 | `sfol/nutrition.py` | 单份钠/脂肪/热量估算、饮食预设、偏好权重解析、软性扣分与诊断 | 饮食预设与调料钠密度表 |
 | `sfol/projection.py` | 算子链 → 自然语言制作流程（按厨房五阶段重排、备料克数、参数/参考用时、火候要点与可复制文本） | 参数词典与阶段映射 |
 | `sfol/scoring.py` | 色/香/味三通道评分、能量聚合、算子归因、新颖度、营养与标准诊断 | 评分权重与归因 |
-| `sfol/generation.py` | 变异 A / 杂交 B / 风味编辑 C、剪枝调用、定向迭代修复（含低钠/低脂修复） | `data/recipes.json` 种子菜谱库 |
+| `sfol/generation.py` | 纯原语语法采样 + 局部进化（参数扰动、厚度²-时间耦合、原语替换、合成链交叉）、硬约束剪枝、定向迭代修复 | 算子注册表、食材类别与味型目标（**无预置菜谱依赖**） |
 | `sfol/api.py` | FastAPI HTTP 契约、静态工作台托管 | 请求/响应 schema |
 | `web/` | 工业实用风格交互工作台，只消费 API | 无状态 |
 
@@ -160,7 +160,7 @@ v0.2 新增可选的**营养硬约束**：`profile.strict_nutrition = True` 时�
 - 香：`E_aroma = 100·(0.40·cos + 0.35·强度贴合 + 0.25·覆盖度) - 45·off_penalty - FinishPenalty`。
 - 味：`E_taste = 100·(0.45·cos + 0.35·强度贴合 + 0.15·layer_score + 0.05·aftertaste)`；夹生或过熟额外降权 0.85。
 - 权重：`w` 由 `resolve_weights(template, profile)` 决定：默认取味型模板权重；饮食模式与 `emphasize/deemphasize` 在其上叠加修正，显式 `profile.weights` 优先级最高。
-- 聚合：`Score = max(0, w·(E_color, E_aroma, E_taste) + λ·(100·Novelty) − 8·|violations| − nutrition_penalty)`；默认 `λ = 0.15`，`Novelty ∈ [0,1]` 基于种子菜谱库算子 2-gram 与食材组合的 Jaccard 距离；`nutrition_penalty` 在非严格模式下按超限比例扣分（封顶 25 分），严格模式下由剪枝处理。
+- 聚合：`Score = max(0, w·(E_color, E_aroma, E_taste) + λ·(100·Novelty) − 8·|violations| − nutrition_penalty)`；默认 `λ = 0.15`，`Novelty ∈ [0,1]` 基于纯原语序列结构分布（邻接反常度、热加工技法多样性与分合组结构）计算，不比对任何预置菜谱；`nutrition_penalty` 在非严格模式下按超限比例扣分（封顶 25 分），严格模式下由剪枝处理。
 
 ### 5.3 归因与诊断
 
@@ -168,13 +168,14 @@ v0.2 新增可选的**营养硬约束**：`profile.strict_nutrition = True` 时�
 - 营养诊断：按超限维度给出具体算子修改建议（下调 `Marinate.salt_pct`、去掉 `Sauce.ratio.soy`、改 `StirFry_dry` 少油等）。
 - 标准配比诊断：当 `Sauce.ratio` 相对味型标准的最大偏离超过容差时，列出偏高/缺失的配比键。
 
-## 6. 生成算法
+## 6. 生成算法（纯原语组合，无预置硬编码菜谱）
 
-| 模式 | 操作 | 实现 |
+| 模式值 | 操作 | 实现 |
 |---|---|---|
-| A 变异 | 固定算子链骨架，替换食材或算子，必要时补前置算子 | `mutate()` |
-| B 杂交 | 从两道种子菜谱各取一段算子链拼接，统一注入目标味型 S 算子 | `hybridize()` |
-| C 风味编辑 | 保留主料与 C 算子，仅替换/叠加 S 算子迁移味型簇 | `edit_flavor()` |
+| `compose` / `auto` | 按食材类别与味型热力学边界，从 P/C/S/M 原语随机采样操作、目标分组与连续参数，结合局部进化与链段交叉 | `_synthesize_primitives()` |
+| `mutate` | 对合成原语链做参数扰动（含 Slice 厚度²→热加工时间缩放）或替换/增删单个 P/C 原语 | `_mutate_primitives()` |
+| `hybridize` | 两条**现场原语合成链**在 C/S 边界交换尾段后拓扑重排（非预置菜谱杂交） | `_crossover()` |
+| `edit` | 固定合成链骨架，重采样 Sauce 浓度、Thicken 与 Finish 等 S/M 调味原语 | `_mutate_primitives(mode="edit")` |
 
 统一流程：`候选生成 → 硬约束剪枝 → 评分与归因 → 定向迭代修复（≤3 轮，含低钠/低脂修复，链签名含参数）→ 营养硬约束剪枝 → 排序输出 Top-N`。
 
@@ -182,11 +183,10 @@ v0.2 新增可选的**营养硬约束**：`profile.strict_nutrition = True` 时�
 
 | 方法 | 路径 | 输入 | 输出 |
 |---|---|---|---|
-| GET | `/api/health` | — | `{"status":"ok","version":"0.2.0","operators":20,"assays":18,"standards":7,"calibration":"v0.1_baseline"}` |
+| GET | `/api/health` | — | `{"status":"ok","version":"0.2.0","operators":20,"assays":67,"standards":7,"calibration":"v0.1_baseline"}` |
 | GET | `/api/ingredients` | — | 食材初始状态库 |
 | GET | `/api/operators` | — | 算子清单（符号、类别、参数、适用食材） |
 | GET | `/api/templates` | — | 味型模板库 |
-| GET | `/api/recipes` | — | 种子菜谱库 |
 | GET | `/api/assays` | — | 食材实测/文献库、水分一致性校验与来源统计 |
 | POST | `/api/assays/import` | `{"items": {...}}` | 导入真实批次检测数据（仅内存覆盖，不写磁盘） |
 | GET | `/api/calibration` | — | 标定 profile 清单、活动 profile 与拟合说明 |
@@ -208,7 +208,7 @@ v0.2 新增可选的**营养硬约束**：`profile.strict_nutrition = True` 时�
 | 引擎语言 | Python / TypeScript | Python 数值表达直观、零依赖可独立测试、FastAPI 成熟 | 若需浏览器端离线实时计算，可编译为 WASM 或移植 TS |
 | 数据存储 | JSON 文件 / SQLite | 数据量小、需人工可读可版本化；实测导入层在内存覆盖 | 食材超过 500 种或需用户写入时迁移 SQLite |
 | 动力学 | 解析近似步进 / 实测标定模型 | 已补可插拔 profile 与观测拟合入口（对数线性化 OLS），默认仍为机理先验 | 有实验室批次观测后经 `/api/calibration/fit` 拟合并写回 JSON 即可替换速率常数，接口不变 |
-| 食材状态 | 文献区间锚定 / 实测批次 | 已补 18 种食材水分/营养素/钠与来源类型、校验与导入接口；`literature`/`estimated` 不冒充 `measured` | 拿到真实理化检测报告后经 `/api/assays/import` 覆盖 |
+| 食材状态 | 文献区间锚定 / 实测批次 | 已补 67 种家常食材水分/营养素/钠与来源类型、校验与导入接口；`literature`/`estimated` 不冒充 `measured` | 拿到真实理化检测报告后经 `/api/assays/import` 覆盖 |
 | 味型比例 | 经验模板 / 标准比例库 | 已补主料 200g 基准的克数、归一化 `sauce_ratio`、糖酸比、钠目标与偏离检测，`standard_status=draft_reference` | 感官盲测标准化后升级 `standard_status` |
 | 评分 | 结构化向量 + 能量聚合 / 端到端神经网络 | 可解释归因是设计目标；v0.2 增加个体化权重与营养约束 | 有万级感官标注数据后可加学习式校准层 |
 

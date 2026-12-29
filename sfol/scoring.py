@@ -22,7 +22,6 @@ from sfol.state import (
     cosine_similarity,
     delta_e76,
     load_ingredients,
-    load_recipes,
     load_templates,
 )
 
@@ -113,28 +112,40 @@ def _ngrams(items: list[str], n: int = 2) -> set[tuple[str, ...]]:
     return {tuple(items[i : i + n]) for i in range(len(items) - n + 1)}
 
 
+# 基础厨房常识邻接先验（表示常规衔接的概率质量，非具体菜谱）
+BASELINE_BIGRAMS = {
+    ("Slice", "Marinate"), ("Slice", "StirFry_high"), ("Slice", "StirFry_slide"),
+    ("Dice", "StirFry_high"), ("Beat", "StirFry_high"), ("Marinate", "StirFry_slide"),
+    ("Aromatics", "StirFry_high"), ("PanFry", "Sauce"), ("StirFry_high", "Sauce"),
+    ("StirFry_slide", "Sauce"), ("Sauce", "Thicken"), ("Sauce", "Finish"), ("Thicken", "Finish"),
+}
+
+
 def compute_novelty(
     calls: Iterable[Any],
     ingredients: Iterable[str],
     exclude_id: str | None = None,
 ) -> float:
-    """基于种子菜谱库的算子 2-gram + 食材组合 Jaccard 距离，返回 [0,1]。"""
-    recipes = [r for r in load_recipes().values() if r.id != exclude_id]
-    if not recipes:
-        return 1.0
+    """纯原语序列的新颖度（不依赖预置菜谱库）：邻接反常度 + 热加工技法多样性 + 分合组结构。
+
+    取值 [0,1]：完全贴合家常最常规线性衔接时偏低，多原语混排、多段热加工与交叉组合时偏高。
+    """
+    del exclude_id
     symbols = [c.symbol for c in normalize_calls(calls)]
+    if not symbols:
+        return 1.0
     grams = _ngrams(symbols)
-    ing_set = set(ingredients)
-    best_sim = 0.0
-    for r in recipes:
-        r_grams = _ngrams([c["symbol"] for c in r.calls])
-        union = grams | r_grams
-        sim_ops = len(grams & r_grams) / len(union) if union else 1.0
-        r_ing = set(r.ingredients)
-        union_i = ing_set | r_ing
-        sim_ing = len(ing_set & r_ing) / len(union_i) if union_i else 1.0
-        best_sim = max(best_sim, 0.6 * sim_ops + 0.4 * sim_ing)
-    return clamp(1.0 - best_sim)
+    if grams:
+        rare_ratio = 1.0 - len(grams & BASELINE_BIGRAMS) / len(grams)
+    else:
+        rare_ratio = 0.0
+    c_syms = {c.symbol for c in normalize_calls(calls) if c.symbol in ("StirFry_high", "StirFry_slide", "StirFry_dry", "PanFry", "DoubleFry")}
+    tech_var = clamp(len(c_syms) / 3.0)
+    c_calls = [c for c in normalize_calls(calls) if c.symbol in ("StirFry_high", "StirFry_slide", "StirFry_dry", "PanFry", "DoubleFry")]
+    merged = sum(1 for c in c_calls if len(c.ingredients) > 1)
+    group_ratio = (1.0 - merged / len(c_calls)) if c_calls else 0.0
+    val = 0.52 * rare_ratio + 0.30 * tech_var + 0.18 * group_ratio
+    return clamp(0.15 + 0.8 * val)
 
 
 @dataclass

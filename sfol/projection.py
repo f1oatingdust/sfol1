@@ -279,7 +279,7 @@ def project_recipe(
     prep_ingredients = []
     for k in keys:
         serving = assays[k].serving_g if k in assays else 100.0
-        role = "调味料" if k == "duojiao" else ("点缀配料" if k == "peanut" else "主料/配菜")
+        role = "调味料" if specs[k].category == "调味料" else ("点缀配料" if specs[k].category == "坚果" else "主料/配菜")
         prep_ingredients.append({"key": k, "name_zh": specs[k].name_zh, "serving_g": round(serving), "role": role})
 
     # 按厨房工作流稳定分组：备料 → 炝锅 → 热加工 → 调味收汁 → 出锅修饰

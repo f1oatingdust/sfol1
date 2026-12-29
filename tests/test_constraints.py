@@ -1,7 +1,7 @@
 """三条硬约束剪枝：每条均含阴性对照与阳性样本。"""
 
 from sfol.constraints import check_constraints, is_feasible
-from sfol.state import load_recipes
+from sfol.generation import generate_candidates
 
 BASE = [
     {"symbol": "Aromatics", "ingredients": [], "params": {"kinds": ["garlic"], "temp_c": 165.0}},
@@ -13,9 +13,9 @@ BASE = [
 ]
 
 
-def test_all_seed_recipes_feasible():
-    for r in load_recipes().values():
-        assert is_feasible(r.ingredients, r.calls, r.template), r.id
+def test_primitive_generated_chains_feasible():
+    for r in generate_candidates(["tofu", "pork"], "duojiao", count=3, seed=21):
+        assert is_feasible(r["ingredients"], r["calls"], r["template"]), r["name"]
 
 
 def test_positive_base_feasible():

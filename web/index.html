@@ -37,7 +37,7 @@
           <p class="hero__formula">s₀ ── P ∘ C ∘ S ∘ M ──&gt; s_final ── 𝓔 ──&gt; Score</p>
           <ul class="hero__stats" aria-label="引擎规模">
             <li><strong>20</strong> 算子</li>
-            <li><strong>18</strong> 食材</li>
+            <li><strong id="stat-ing-count">--</strong> 食材</li>
             <li><strong>7</strong> 味型</li>
           </ul>
         </div>
@@ -81,14 +81,11 @@
             <span class="panel__code">CTRL / 01</span>
           </div>
           <div class="field">
-            <p class="field__label">核心食材 <span id="ing-count">0 / 18</span></p>
+            <p class="field__label">核心食材 <span id="ing-count">0 / --</span></p>
+            <input class="input ing-search" id="ing-search" type="search" placeholder="搜索家常食材（如：鸡胸 / 西兰花）" aria-label="搜索食材">
             <div class="chips" id="ingredient-chips" role="group" aria-label="选择核心食材"></div>
-          </div>
-          <div class="field">
-            <label class="field__label" for="seed-select">选择内置菜谱（载入全流程）</label>
-            <select class="select" id="seed-select">
-              <option value="">选择菜谱查看自然语言做法…</option>
-            </select>
+            <button class="btn ing-random-btn" id="random-ing-btn" type="button">随机挑 2–3 种家常食材并生成</button>
+            <p class="panel__hint">不预置任何菜谱骨架：从 P / C / S / M 原语自由组合、剪枝与进化搜索。</p>
           </div>
           <div class="field">
             <label class="field__label" for="template-select">味型模板</label>
@@ -97,10 +94,11 @@
           <div class="field">
             <label class="field__label" for="mode-select">生成模式</label>
             <select class="select" id="mode-select">
-              <option value="auto">自动 · 三种模式并行</option>
-              <option value="mutate">A · 变异</option>
-              <option value="hybridize">B · 杂交</option>
-              <option value="edit">C · 风味编辑</option>
+              <option value="auto">自动 · 原语自由组合</option>
+              <option value="compose">纯原语组合（重新采样）</option>
+              <option value="mutate">原语变异（参数/单原语扰动）</option>
+              <option value="hybridize">原语交叉（合成链段重组）</option>
+              <option value="edit">调味原语编辑（重配 S/M）</option>
             </select>
           </div>
           <div class="field">

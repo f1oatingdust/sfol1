@@ -11,7 +11,7 @@
     calibration: null,
     assays: null,
     profileDefaults: null,
-    seeds: [],
+    ingQuery: "",
     workflowText: "",
     selected: new Set(["tofu", "pork", "duojiao"]),
     calls: [],
@@ -83,7 +83,11 @@
 
   function renderIngredientChips() {
     const box = $("ingredient-chips");
-    box.innerHTML = Object.entries(state.ingredients)
+    const q = (state.ingQuery || "").trim().toLowerCase();
+    const entries = Object.entries(state.ingredients)
+      .filter(([key, spec]) => !q || spec.name_zh.toLowerCase().includes(q) || key.toLowerCase().includes(q) || (spec.note || "").toLowerCase().includes(q))
+      .sort(([ka], [kb]) => Number(state.selected.has(kb)) - Number(state.selected.has(ka)) || ka.localeCompare(kb));
+    box.innerHTML = entries
       .map(([key, spec]) => `
         <button class="chip" type="button" data-key="${h(key)}" aria-pressed="${state.selected.has(key)}"
           title="${h(spec.note || "")}">${h(spec.name_zh)}</button>`)
@@ -351,21 +355,21 @@
     }
   }
 
-  function loadSeed(seedId) {
-    const s = state.seeds.find((x) => x.id === seedId);
-    if (!s) return;
-    const calls = JSON.parse(JSON.stringify(s.calls));
-    state.selected = new Set(s.ingredients);
+  function randomizeIngredients() {
+    const specs = state.ingredients;
+    const vegKeys = Object.keys(specs).filter((k) => ["蔬菜", "根茎", "菌菇"].includes(specs[k].category));
+    const anchorPool = Object.keys(specs).filter((k) => ["肉类", "水产", "蛋类", "豆制品"].includes(specs[k].category));
+    const pickOne = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const picked = new Set([pickOne(anchorPool)]);
+    const nVeg = 1 + Math.floor(Math.random() * 2);
+    while ([...picked].filter((k) => vegKeys.includes(k)).length < nVeg) {
+      picked.add(pickOne(vegKeys));
+    }
+    state.selected = picked;
+    state.ingQuery = "";
+    $("ing-search").value = "";
     renderIngredientChips();
-    renderCandidates([{
-      name: s.name_zh,
-      mode: "seed-recipe",
-      calls,
-      ingredients: s.ingredients,
-      template: s.template,
-      score: { total: null },
-    }], 0);
-    loadCandidate({ name: s.name_zh, calls, ingredients: s.ingredients, template: s.template }, 0);
+    generate();
   }
 
   async function evaluateCurrent() {
@@ -421,7 +425,6 @@
 
   async function generate() {
     if (!state.selected.size) { toast("请至少选择一个核心食材。"); return; }
-    $("seed-select").value = "";
     setBusy(true);
     try {
       const data = await api("/api/generate", {
@@ -446,7 +449,6 @@
   }
 
   async function loadDemo() {
-    $("seed-select").value = "";
     setBusy(true);
     try {
       const data = await api("/api/demo");
@@ -458,7 +460,7 @@
       state.template = data.template;
       state.selectedStep = -1;
       $("template-select").value = data.template;
-      $("mode-select").value = "hybridize";
+      $("mode-select").value = "auto";
       renderCandidates([{
         name: `${data.name} · 初稿`,
         mode: "demo-before",
@@ -533,9 +535,11 @@
   }
 
   function setupProfileControls() {
-    $("seed-select").addEventListener("change", () => {
-      if ($("seed-select").value) loadSeed($("seed-select").value);
+    $("ing-search").addEventListener("input", () => {
+      state.ingQuery = $("ing-search").value;
+      renderIngredientChips();
     });
+    $("random-ing-btn").addEventListener("click", randomizeIngredients);
     $("wf-copy").addEventListener("click", async () => {
       if (!state.workflowText) { toast("请先生成或载入一道菜的流程再复制。"); return; }
       try {
@@ -578,9 +582,9 @@
     $("evaluate-btn").addEventListener("click", evaluateCurrent);
     setupProfileControls();
     try {
-      const [health, ingredients, templates, operators, standards, calibration, assays, profileDefaults, seeds] = await Promise.all([
+      const [health, ingredients, templates, operators, standards, calibration, assays, profileDefaults] = await Promise.all([
         api("/api/health"), api("/api/ingredients"), api("/api/templates"), api("/api/operators"),
-        api("/api/standards"), api("/api/calibration"), api("/api/assays"), api("/api/profile/defaults"), api("/api/recipes"),
+        api("/api/standards"), api("/api/calibration"), api("/api/assays"), api("/api/profile/defaults"),
       ]);
       state.ingredients = ingredients;
       state.templates = templates;
@@ -590,10 +594,7 @@
       state.calibration = calibration;
       state.assays = assays;
       state.profileDefaults = profileDefaults;
-      state.seeds = seeds;
-      $("seed-select").innerHTML = '<option value="">选择菜谱查看自然语言做法…</option>' + seeds.map((s) =>
-        `<option value="${h(s.id)}">${h(s.name_zh)} · ${h(s.template)}</option>`
-      ).join("");
+      $("stat-ing-count").textContent = String(Object.keys(ingredients).length);
       renderIngredientChips();
       renderTemplates();
       renderCatalog();

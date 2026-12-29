@@ -33,7 +33,7 @@ python3.11 -m pytest -q
 
 | 模块 | 能力 | 诚实边界 |
 |---|---|---|
-| `sfol/assays.py` | 18 种食材水分/蛋白质/脂肪/碳水/钠与参考份量；水分一致性校验；实测水分锚定；`/api/assays/import` 导入真实批次数据 | 内置条目为文献区间 `literature` 或估算 `estimated`，非实验室实测 `measured` |
+| `sfol/assays.py` | 67 种家常食材水分/蛋白质/脂肪/碳水/钠与参考份量；水分一致性校验；实测水分锚定；`/api/assays/import` 导入真实批次数据 | 内置条目为文献区间 `literature` 或估算 `estimated`，非实验室实测 `measured` |
 | `sfol/calibration.py` | 可插拔动力学 profile；`/api/calibration/select` 切换；`/api/calibration/fit` 从观测样本最小二乘拟合 `k0`/`Q10` 并注册 | 默认 `v0.1_baseline` 保留机理先验；`v0.2_sensitivity` 明示为灵敏度情景 |
 | `sfol/standards.py` | 7 种味型标准配比（主料 200g 基准）、糖酸比、单份钠目标、感官区间与偏离检测 | `standard_status=draft_reference`，尚未经感官盲测标准化 |
 | `sfol/nutrition.py` | 单份钠/脂肪/热量估算、4 档饮食预设、偏好权重、低钠/低脂软扣分与严格剪枝、定向营养修复 | 营养值为基于文献库与算子参数的估算，非实验室实测 |
@@ -84,7 +84,6 @@ sfol/
 | GET | `/api/ingredients` | 食材初始状态库 |
 | GET | `/api/operators` | 算子目录与参数 |
 | GET | `/api/templates` | 味型模板库 |
-| GET | `/api/recipes` | 种子菜谱库 |
 | GET | `/api/assays` | 食材实测/文献库、水分校验与来源统计 |
 | POST | `/api/assays/import` | 导入真实批次检测数据（内存覆盖） |
 | GET | `/api/calibration` | 动力学标定 profile 清单 |
@@ -93,9 +92,9 @@ sfol/
 | GET | `/api/standards` | 味型标准化比例与感官区间 |
 | GET | `/api/profile/defaults` | 个体化饮食预设与营养折算说明 |
 | POST | `/api/evaluate` | 执行算子链并输出评分、轨迹、归因、诊断、营养 |
-| POST | `/api/generate` | 生成、剪枝、评分、修复后的新菜候选 |
-| POST | `/api/project` | 把食材与算子链投影成从头到尾的自然语言制作流程（工作台下拉选择内置菜谱即自动生成） |
-| GET | `/api/demo` | 最小示例「剁椒滑肉豆腐」初稿 vs 修复对比 |
+| POST | `/api/generate` | 纯原语组合搜索生成、剪枝、评分、修复后的新菜候选（支持 `compose/mutate/hybridize/edit/auto`） |
+| POST | `/api/project` | 把食材与原语算子链投影成从头到尾的自然语言制作流程（勾选/随机食材生成后自动生成） |
+| GET | `/api/demo` | 由原语生成器现场合成链并做时序/咸度扰动，展示初稿 vs 定向修复对比 |
 
 ## 前端设计定调
 
@@ -109,4 +108,9 @@ sfol/
 
 - 速率常数、味型比例、食材初始状态均为**显式标注来源的近似/文献值**，未标为 `measured` 的条目不可作为实验室实测宣称；通过导入与拟合接口可接入真实数据。
 - 营养估算基于文献库与算子参数（用油/调料折算），非实验室化学检测；`cooking_oil_scale` 公开可配置。
-- 新颖度基于内置 10 道种子菜谱计算，扩展菜谱库后数值会变化。
+- 新颖度基于纯原语序列结构分布（邻接反常度、热加工技法多样性、分合组结构）计算，不依赖预置菜谱库；不预置硬编码菜谱，所有候选从 P/C/S/M 原语合成搜索。
+
+## 家常食材与纯原语组合
+
+- 食材库覆盖 **67 种高频家常食材/辅料**（肉禽、水产、豆制品、叶菜/瓜果/根茎、菌菇、蛋与常用辅料），不含冷门食材；前端支持食材名搜索与「随机挑 2–3 种家常食材并生成」。
+- 生成器完全从注册的 P/C/S/M **算子原语**随机合成与局部进化（参数扰动、厚度²-时间耦合、原语替换与链段交叉），已移除 `data/recipes.json` 预置菜谱与 `/api/recipes` 接口。

@@ -52,9 +52,21 @@ def test_finish_and_off_flavor_penalty():
     assert burnt_score.aroma < with_finish.aroma
 
 
-def test_novelty_distinguishes_seed_and_new_combination():
-    from sfol.state import load_recipes
-    seed = load_recipes()["green_pepper_egg"]
-    sim = compute_novelty(seed.calls, seed.ingredients, exclude_id=None)
-    novel = compute_novelty(CALLS, KEYS, exclude_id=None)
+def test_novelty_compares_primitive_structures_without_recipes():
+    plain = [
+        {"symbol": "Slice", "ingredients": ["pork"], "params": {"thickness_mm": 3.0}},
+        {"symbol": "StirFry_slide", "ingredients": ["pork"], "params": {"temp_c": 150.0, "duration_s": 60.0}},
+        {"symbol": "Sauce", "ingredients": [], "params": {"kind": "duojiao"}},
+        {"symbol": "Finish", "ingredients": [], "params": {"kind": "scallion"}},
+    ]
+    complex_mix = [
+        {"symbol": "Dust", "ingredients": ["tofu"], "params": {"starch_pct": 4.0}},
+        {"symbol": "PanFry", "ingredients": ["tofu"], "params": {"temp_c": 180.0, "duration_s": 100.0}},
+        {"symbol": "StirFry_dry", "ingredients": ["pork"], "params": {"temp_c": 175.0, "duration_s": 90.0}},
+        {"symbol": "StirFry_high", "ingredients": ["tofu", "pork"], "params": {"temp_c": 190.0, "duration_s": 20.0}},
+        {"symbol": "Sauce", "ingredients": [], "params": {"kind": "duojiao"}},
+        {"symbol": "OilFinish", "ingredients": [], "params": {"oil_type": "sesame", "amount": 0.15}},
+    ]
+    sim = compute_novelty(plain, ["pork"])
+    novel = compute_novelty(complex_mix, KEYS)
     assert 0 <= sim < novel <= 1

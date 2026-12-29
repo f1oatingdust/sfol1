@@ -212,9 +212,9 @@ def test_evaluate_with_profile_reports_nutrition_and_diagnosis():
 
 def test_v02_catalog_endpoints():
     h = client.get("/api/health").json()
-    assert h["version"] == "0.2.0" and h["operators"] == 20 and h["assays"] == 18 and h["standards"] == 7
+    assert h["version"] == "0.2.0" and h["operators"] == 20 and h["assays"] == len(load_ingredients()) and h["assays"] >= 60 and h["standards"] == 7
     a = client.get("/api/assays").json()
-    assert a["summary"]["validation"]["within_range"] == 18
+    assert a["summary"]["validation"]["within_range"] == len(load_ingredients())
     assert "tofu" in a["items"] and a["items"]["tofu"]["reference"]
     c = client.get("/api/calibration").json()
     assert c["active"] == "v0.1_baseline" and "v0.2_sensitivity" in c["profiles"]

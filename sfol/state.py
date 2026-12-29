@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-import copy
 import json
 import math
 from dataclasses import dataclass, field
@@ -226,15 +225,6 @@ class FlavorTemplate:
         return [self.target_aroma.get(d, 0.0) for d in AROMA_DIMS]
 
 
-@dataclass(frozen=True)
-class Recipe:
-    id: str
-    name_zh: str
-    ingredients: tuple[str, ...]
-    template: str
-    calls: tuple[dict[str, Any], ...]
-
-
 def _read_json(filename: str) -> dict[str, Any]:
     with (DATA_DIR / filename).open("r", encoding="utf-8") as fh:
         return json.load(fh)
@@ -274,20 +264,4 @@ def load_templates() -> dict[str, FlavorTemplate]:
             finish_hint=val.get("finish_hint", ""),
         )
         for key, val in raw.items()
-    }
-
-
-@lru_cache(maxsize=1)
-def load_recipes() -> dict[str, Recipe]:
-    """加载种子菜谱库（唯一入口，供 generation 使用）。"""
-    raw = _read_json("recipes.json")["recipes"]
-    return {
-        item["id"]: Recipe(
-            id=item["id"],
-            name_zh=item["name_zh"],
-            ingredients=tuple(item["ingredients"]),
-            template=item["template"],
-            calls=tuple(copy.deepcopy(c) for c in item["calls"]),
-        )
-        for item in raw
     }

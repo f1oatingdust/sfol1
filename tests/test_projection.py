@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from sfol.api import app, demo
 from sfol.projection import project_recipe
 from sfol.operators.registry import operator_catalog
-from sfol.state import load_recipes
+from sfol.generation import generate_candidates
 
 client = TestClient(app)
 
@@ -71,10 +71,10 @@ def test_projection_reorders_into_kitchen_workflow():
     assert wf["steps"][0]["stage_key"] == "prep"
 
 
-def test_seed_recipes_all_projectable():
-    for r in load_recipes().values():
-        wf = project_recipe(r.name_zh, r.ingredients, r.calls, r.template)
-        assert len(wf["steps"]) == len(r.calls)
+def test_primitive_generated_all_projectable():
+    for r in generate_candidates(["broccoli", "chicken_breast"], "qingchao", count=3, seed=9) + generate_candidates(["lotus_root", "pork"], "tangcu", count=2, seed=5):
+        wf = project_recipe(r["name"], r["ingredients"], r["calls"], r["template"])
+        assert len(wf["steps"]) == len(r["calls"])
         assert wf["ingredients_list"] and wf["estimated_times"]["total_seconds"] > 0
 
 

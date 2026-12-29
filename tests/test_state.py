@@ -9,24 +9,23 @@ from sfol.state import (
     cosine_similarity,
     delta_e76,
     load_ingredients,
-    load_recipes,
     load_templates,
 )
 
 
 def test_data_integrity():
-    ing, tpl, rec = load_ingredients(), load_templates(), load_recipes()
-    assert len(ing) >= 18
+    ing, tpl = load_ingredients(), load_templates()
+    assert len(ing) >= 60
     assert len(tpl) >= 7
-    assert len(rec) >= 10
+    valid_cats = {"肉类", "水产", "蛋类", "豆制品", "蔬菜", "根茎", "菌菇", "调味料", "坚果"}
     for key, spec in ing.items():
         st = spec.initial
+        assert spec.category in valid_cats
         assert 0 <= st.done <= 1 and 0 <= st.water <= 1
         assert all(0 <= st.flavor.get(d) <= 1 for d in st.flavor.values)
-    for r in rec.values():
-        assert all(k in ing for k in r.ingredients)
-        assert r.template in tpl
-        assert all("symbol" in c and "params" in c for c in r.calls)
+    # 原语组合原则：不预置硬编码菜谱库文件
+    from pathlib import Path
+    assert not (Path(__file__).resolve().parents[1] / "sfol" / "data" / "recipes.json").exists()
 
 
 def test_clone_is_independent():

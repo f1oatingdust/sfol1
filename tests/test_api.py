@@ -15,7 +15,7 @@ def test_health_and_catalogs():
     ops = client.get("/api/operators").json()
     assert len(ops) == 20 and {o["phase"] for o in ops} == {"P", "C", "S", "M"}
     assert "duojiao" in client.get("/api/templates").json()
-    assert len(client.get("/api/recipes").json()) >= 10
+    assert client.get("/api/recipes").status_code == 404  # 不提供预置硬编码菜谱库
 
 
 def test_evaluate_endpoint_body():
@@ -41,11 +41,11 @@ def test_evaluate_endpoint_body():
 
 
 def test_generate_endpoint_body():
-    r = client.post("/api/generate", json={"core_ingredients": ["tofu", "pork", "duojiao"], "template": "duojiao", "mode": "hybridize", "count": 3})
+    r = client.post("/api/generate", json={"core_ingredients": ["tofu", "pork", "duojiao"], "template": "duojiao", "mode": "compose", "count": 3})
     assert r.status_code == 200
     body = r.json()
-    assert body["count"] == 3
-    assert any(c["name"] == "剁椒滑肉豆腐" for c in body["candidates"])
+    assert body["count"] >= 1
+    assert all(c["name"] and c["calls"] for c in body["candidates"])
     assert all(c["score"]["violations"] == [] for c in body["candidates"])
 
 
@@ -53,7 +53,7 @@ def test_demo_endpoint_compare():
     r = client.get("/api/demo")
     assert r.status_code == 200
     body = r.json()
-    assert body["name"] == "剁椒滑肉豆腐"
+    assert body["name"] and body["repaired"]["calls"]
     assert len(body["initial"]["violations"]) >= 1
     assert body["repaired"]["violations"] == []
     assert body["repaired"]["report"]["total"] > body["initial"]["report"]["total"]

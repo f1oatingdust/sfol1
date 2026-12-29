@@ -28,7 +28,7 @@ from sfol.operators.registry import operator_catalog
 from sfol.projection import project_recipe
 from sfol.scoring import evaluate_recipe, explain_report
 from sfol.standards import standards_summary
-from sfol.state import load_ingredients, load_recipes, load_templates
+from sfol.state import load_ingredients, load_templates
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 
@@ -129,14 +129,6 @@ def templates() -> dict[str, Any]:
         }
         for key, t in load_templates().items()
     }
-
-
-@app.get("/api/recipes")
-def recipes() -> list[dict[str, Any]]:
-    return [
-        {"id": r.id, "name_zh": r.name_zh, "ingredients": list(r.ingredients), "template": r.template, "calls": [dict(c) for c in r.calls]}
-        for r in load_recipes().values()
-    ]
 
 
 @app.get("/api/assays")
@@ -263,38 +255,38 @@ def generate(req: GenerateRequest) -> dict[str, Any]:
 
 @app.get("/api/demo")
 def demo() -> dict[str, Any]:
-    """文档 §5 最小示例：剁椒滑肉豆腐的初始候选与定向迭代修复对比。"""
+    """由原语生成器现场合成示例链，并演示时序/咸度扰动后的约束检出与定向修复。"""
     keys = ["tofu", "pork", "duojiao"]
     template = "duojiao"
-    initial = [
-        {"symbol": "Slice", "ingredients": ["tofu"], "params": {"thickness_mm": 10.0}},
-        {"symbol": "PanFry", "ingredients": ["tofu"], "params": {"temp_c": 180.0, "duration_s": 120.0, "contact": "bottom"}},
+    best = (generate_candidates(keys, template, mode="compose", count=1, seed=42) or [{}])[0]
+    base_chain = best.get("calls") or [
         {"symbol": "Slice", "ingredients": ["pork"], "params": {"thickness_mm": 3.0}},
-        {"symbol": "Marinate", "ingredients": ["pork"], "params": {"salt_pct": 1.0, "starch_pct": 2.0, "time_min": 5.0, "tenderizer": False}},
-        {"symbol": "StirFry_slide", "ingredients": ["pork"], "params": {"temp_c": 150.0, "duration_s": 60.0, "toss_hz": 1.2}},
-        {"symbol": "Aromatics", "ingredients": [], "params": {"kinds": ["garlic"], "temp_c": 165.0, "duration_s": 12.0}},
-        {"symbol": "StirFry_high", "ingredients": ["tofu", "pork"], "params": {"temp_c": 190.0, "duration_s": 30.0, "toss_hz": 1.5}},
-        {"symbol": "Sauce", "ingredients": [], "params": {"kind": "duojiao", "concentration": 1.0, "ratio": {"duojiao": 0.55, "soy": 0.10, "sugar": 0.12}}},
-        {"symbol": "Thicken", "ingredients": [], "params": {"starch_pct": 1.0, "temp_c": 100.0}},
+        {"symbol": "StirFry_high", "ingredients": ["pork"], "params": {"temp_c": 185.0, "duration_s": 60.0}},
+        {"symbol": "Sauce", "ingredients": [], "params": {"kind": "duojiao", "concentration": 1.0, "ratio": {"duojiao": 0.55}}},
         {"symbol": "Finish", "ingredients": [], "params": {"kind": "scallion"}},
     ]
-    # 检查时序违规（示例中 Aromatics 在 C 之后，演示剪枝检出）
-    initial_violations = check_constraints(keys, initial, template)
-    before_report, _ = evaluate_recipe("剁椒滑肉豆腐（初稿）", keys, initial, template, check_feasibility=True)
-    repaired = copy.deepcopy(initial)
-    for c in repaired:
-        if c["symbol"] == "Marinate":
-            c["params"]["salt_pct"] = 0.5
+    # 从原语合成结果构造扰动初稿：把炝锅移到热加工之后制造时序违规，并加重 Sauce 咸度
+    initial = copy.deepcopy(base_chain)
+    ar = [c for c in initial if c["symbol"] == "Aromatics"]
+    initial = [c for c in initial if c["symbol"] != "Aromatics"]
+    c_pos = [idx for idx, c in enumerate(initial) if c.get("phase") == "C" or c["symbol"] in ("PanFry", "StirFry_high", "StirFry_slide", "StirFry_dry")]
+    insert_at = (c_pos[-1] + 1) if c_pos else 0
+    if ar:
+        initial = initial[:insert_at] + ar + initial[insert_at:]
+    else:
+        initial.insert(insert_at, {"symbol": "Aromatics", "ingredients": [], "params": {"kinds": ["garlic"], "temp_c": 165.0, "duration_s": 12.0}})
+    for c in initial:
         if c["symbol"] == "Sauce":
-            c["params"]["ratio"].pop("soy", None)
-    # 按偏序重排：Aromatics 提前至 C 之前
-    aromatics = [c for c in repaired if c["symbol"] == "Aromatics"]
-    repaired = [c for c in repaired if c["symbol"] != "Aromatics"]
-    first_c = next((i for i, c in enumerate(repaired) if c["symbol"] in ("PanFry", "StirFry_slide", "StirFry_high")), 0)
-    repaired = repaired[:first_c] + aromatics + repaired[first_c:]
-    after_report, after_result = evaluate_recipe("剁椒滑肉豆腐", keys, repaired, template, check_feasibility=True)
+            c["params"]["concentration"] = 1.6
+            c["params"].setdefault("ratio", {})["soy"] = 0.6
+
+    initial_violations = check_constraints(keys, initial, template)
+    before_report, _ = evaluate_recipe(f"{best.get('name', '原语合成菜')}（扰动初稿）", keys, initial, template, check_feasibility=True)
+    from sfol.generation import _iterative_repair
+    repaired, after_report = _iterative_repair(keys, initial, template, 0.15, max_rounds=3)
+    _, after_result = evaluate_recipe(after_report.name, keys, repaired, template, check_feasibility=True)
     return {
-        "name": "剁椒滑肉豆腐",
+        "name": best.get("name", after_report.name),
         "ingredients": keys,
         "template": template,
         "initial": {
