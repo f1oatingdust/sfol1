@@ -19,7 +19,8 @@ def test_material_matrix_and_replay():
             hot = row["calls"][1]["params"]
             assert hot["temp_c"] == 180
             assert hot["duration_s"] > 0
-            result = execute_chain([key], row["calls"], strict=True)
+            result = execute_chain([key], row["calls"], strict=True, masses=row["masses"])
+            assert result.entities[key].mass_g == 200
             assert result.final_states[key].done >= (.82 if key in {"pork", "beef", "chicken_breast"} else .58)
             results.append(result)
         assert results[0].traces[0].after == results[1].traces[0].after

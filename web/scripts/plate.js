@@ -93,6 +93,14 @@ function cutFace(c,p){
  c.restore()
 }
 
+// New snapshots already contain the resolved cut. Historical traces only
+// record the operator, so derive their shape once per displayed ingredient.
+function cutShape(state,history,key){
+ if(state.entity?.shape)return state.entity.shape;
+ const cut=history.filter(t=>!t.skipped&&['Slice','Dice'].includes(t.symbol)&&
+   (!t.ingredients.length||t.ingredients.includes(key))).at(-1);
+ return !cut?'whole':cut.symbol==='Dice'?'dice':cut.params.shape||'slice'
+}
 function draw(canvas,traces,n,only,assays={}){
  const c=canvas.getContext('2d'),N=traces.length, final=n>N,history=traces.slice(0,n).filter(t=>!t.skipped);
  const states=n?traces[Math.min(n,N)-1].after:traces[0].before;
@@ -117,13 +125,13 @@ function draw(canvas,traces,n,only,assays={}){
  const pieces=[];
  keys.forEach((k,i)=>{
  const s=states[k],own=history.filter(t=>!t.ingredients.length||t.ingredients.includes(k)),op=x=>own.find(t=>t.symbol===x);
- const heated=own.some(t=>t.phase==='C'),cooked=heated||!!op('Blanch'), cut=own.filter(t=>['Slice','Dice'].includes(t.symbol)).at(-1),pair=cells[k];
+ const heated=own.some(t=>t.phase==='C'),cooked=heated||!!op('Blanch'), pair=cells[k];
  const initial=traces[0].before[k];
  // Texture identity belongs to the ingredient, independent of pan membership.
  const grainSeed=Array.from(k).reduce((hash,letter)=>
    Math.imul(hash ^ letter.codePointAt(0),16777619)>>>0,2166136261) % 1000003;
  const loss=Math.max(0,Math.min(1,1-s.water/Math.max(.01,initial.water)));
- const shape=cut?.symbol==='Dice'?'dice':cut?.params.shape||'slice';
+ const shape=cutShape(s,own,k),cut=shape!=='whole';
  const geometry=!!(cut&&(flesh[k]||familyOf[k]));
  const small=['peanut','duojiao'].includes(k);
  const id=pair?.[cooked?1:0];
@@ -141,8 +149,8 @@ function draw(canvas,traces,n,only,assays={}){
  if(k==='peanut'&&phase)w*=1.44;
  if(cut)w*=Math.max(.7,Math.min(1.16,.85+s.thickness_mm/55));
  w*=1-.28*loss-.045*Math.max(0,s.done-initial.done);
- const h=w*(cut?(cut.params.shape==='strip'?.24:cut.symbol==='Slice'?(cooked?.74:.51):.91):1);
- pieces.push({x,y,w,h,id,s,filter,geometry,key:k,assay:assays[k],loss,shape,initial,noise:(j+1)*137+grainSeed,angle:ct===1?0:rand()*6.28,z:small&&phase?2:rand(),coated:op('Dust')||op('Coat'),beaten:k==='egg'&&op('Beat')&&!heated})
+ const h=w*(cut?(shape==='strip'?.24:shape==='slice'?(cooked?.74:.51):.91):1);
+ pieces.push({x,y,w,h,id,s,filter,geometry,key:k,assay:s.entity??assays[k],loss,shape,initial,noise:(j+1)*137+grainSeed,angle:ct===1?0:rand()*6.28,z:small&&phase?2:rand(),coated:op('Dust')||op('Coat'),beaten:k==='egg'&&op('Beat')&&!heated})
  }
  });
  for(const p of pieces.sort((a,b)=>a.z-b.z)){
@@ -180,8 +188,10 @@ async function mount(el,{name,traces,specs,assays={}}){
  for(const [k,v] of Object.entries(s)){
  const row=document.createElement('div'), pic=document.createElement('canvas'),info=document.createElement('span');
  pic.width=200;pic.height=160;draw(pic,traces,n,k,assays);
- const cut=traces.slice(0,n).some(t=>!t.skipped&&['Slice','Dice'].includes(t.symbol)&&(!t.ingredients.length||t.ingredients.includes(k)));
- info.textContent=cn(k)+(cells[k]?'':(flesh[k]||familyOf[k])&&cut?' · 几何示意':' · 色块示意')+'\n熟度 '+Math.round(v.done*100)+'%　水分 '+Math.round(v.water*100)+'%　褐变 '+Math.round(v.flavor.maillard*100)+'%';
+ const cut=cutShape(v,traces.slice(0,n),k)!=='whole';
+ const batch=v.entity;
+ const portion=batch?'\n投料 '+batch.mass_g+' 克'+(cut?'　估算 '+batch.piece_count+' 件':''):'';
+ info.textContent=cn(k)+(cells[k]?'':(flesh[k]||familyOf[k])&&cut?' · 几何示意':' · 色块示意')+portion+'\n熟度 '+Math.round(v.done*100)+'%　水分 '+Math.round(v.water*100)+'%　褐变 '+Math.round(v.flavor.maillard*100)+'%';
  row.append(pic,info);q('.pd-food').append(row)
  }
  [...steps.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i)))

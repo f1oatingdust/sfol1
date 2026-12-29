@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import copy
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
@@ -38,6 +38,7 @@ app = FastAPI(title="SFOL — 炒菜学算子库", version=__version__)
 class EvaluateRequest(BaseModel):
     name: str = "未命名菜品"
     ingredients: list[str] = Field(min_length=1)
+    masses: dict[str, Annotated[float, Field(strict=True, gt=0, le=10000)]] | None = None
     calls: list[dict[str, Any]] = Field(default_factory=list)
     template: str = "duojiao"
     weights: list[float] | None = None
@@ -205,6 +206,7 @@ def project(req: ProjectRequest) -> dict[str, Any]:
 
 @app.post("/api/evaluate")
 def evaluate(req: EvaluateRequest) -> dict[str, Any]:
+    """终态及各步 before/after 在食材键下提供 entity 批次快照。"""
     try:
         prof = NutritionProfile.from_dict(req.profile) if req.profile is not None else None
         report, result = evaluate_recipe(
@@ -217,6 +219,7 @@ def evaluate(req: EvaluateRequest) -> dict[str, Any]:
             check_feasibility=req.check_feasibility,
             profile=prof,
             use_assays=req.use_assays,
+            masses=req.masses,
         )
     except (ValueError, KeyError) as exc:
         raise _to_error(exc) from exc

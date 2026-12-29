@@ -28,7 +28,7 @@ def cases():
                 raise RuntimeError(f"No solution for {key} / {symbol}")
             calls, timing = solved
             duration = timing["stages"][0]["seconds"]
-            yield dict(name=f"{specs[key].name_zh} · {method} {duration} 秒", ingredients=[key], calls=calls)
+            yield dict(name=f"{specs[key].name_zh} · {method} {duration} 秒", ingredients=[key], calls=calls, masses={key: MASS_G})
 
 
 # Reuse the production renderer. Only the comparison controls are demo-specific.

@@ -10,7 +10,7 @@ web=root/'web'
 rows=[]
 for d in json.loads(Path(sys.argv[1]).read_text()):
     for r in d['output']:
-        res=execute_chain(r['ingredients'],r['calls'],strict=True)
+        res=execute_chain(r['ingredients'],r['calls'],strict=True,masses=r.get('masses'))
         rows.append(dict(name=r['name'],traces=[t.as_dict() for t in res.traces]))
 specs={k:dict(name_zh=v.name_zh) for k,v in load_ingredients().items()}
 assays={k:dict(fat_g=a.fat_g,protein_g=a.protein_g) for k,a in load_assays().items()}

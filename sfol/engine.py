@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Iterable
 
-from sfol.assays import anchored_initial_state
+from sfol.assays import anchored_initial_state, load_assays
+from sfol.entity import FoodEntity, cut_shape
 from sfol.operators.base import OperatorCall, OperatorContext, OperatorError
 from sfol.operators.registry import PHASE_ORDER, get_operator
 from sfol.state import FoodState, FlavorVector, LAB, Texture, load_ingredients
@@ -48,9 +49,17 @@ class ExecutionResult:
     final_states: dict[str, FoodState]
     traces: list[StepTrace] = field(default_factory=list)
     violations: list[str] = field(default_factory=list)
+    entities: dict[str, FoodEntity] = field(default_factory=dict)
 
     def final_state_dict(self) -> dict[str, dict[str, Any]]:
-        return {k: v.as_dict() for k, v in self.final_states.items()}
+        return _snapshot(self.final_states, self.entities)
+
+
+def _snapshot(states: dict[str, FoodState], entities: dict[str, FoodEntity]) -> dict[str, dict[str, Any]]:
+    result = {k: state.as_dict() for k, state in states.items()}
+    for k, entity in entities.items():
+        result[k]["entity"] = entity.as_dict()
+    return result
 
 
 def normalize_calls(calls: Iterable[OperatorCall | dict[str, Any]]) -> list[OperatorCall]:
@@ -119,35 +128,35 @@ def execute_chain(
     calls: Iterable[OperatorCall | dict[str, Any]],
     strict: bool = False,
     use_assays: bool = False,
+    masses: dict[str, float] | None = None,
 ) -> ExecutionResult:
     """按序执行算子链，返回终态、轨迹与执行期异常。
 
     strict=True 时遇算子执行错误立即抛出；默认收集违规并跳过该步，便于诊断。
     use_assays=True 时以实测/文献库水分锚定食材初始状态（v0.2）。
+    masses 指定各批次投入克重。未传入的条目采用食材库参考份量。
     """
     specs = load_ingredients()
-    keys = list(ingredients)
+    keys = list(dict.fromkeys(ingredients))
+    if masses is None:
+        masses = {}
+    if not isinstance(masses, dict) or set(masses) - set(keys):
+        raise ValueError("克重必须为当前食材的克重字典")
     unknown = [k for k in keys if k not in specs]
     if unknown:
         raise ValueError(f"未知食材：{', '.join(unknown)}")
     states = {k: anchored_initial_state(k) if use_assays else specs[k].instantiate() for k in keys}
+    assays = load_assays()
+    entities = {k: FoodEntity(k, st, assays[k], masses.get(k, assays[k].serving_g))
+                for k, st in states.items()}
     traces: list[StepTrace] = []
     violations: list[str] = []
 
     for idx, call in enumerate(normalize_calls(calls), start=1):
-        try:
-            op = get_operator(call.symbol)
-        except OperatorError as exc:
-            if strict:
-                raise
-            violations.append(f"第 {idx} 步：{exc}")
-            traces.append(
-                StepTrace(idx, call.symbol, "?", list(call.ingredients), dict(call.params), str(exc), skipped=True)
-            )
-            continue
-
-        before_states = {k: v.as_dict() for k, v in states.items()}
+        before_states = _snapshot(states, entities)
         water = system_water(states)
+        # One exact rollback copy per batch, independent of the piece count.
+        backup = {k: st.clone() for k, st in states.items()}
         ctx = OperatorContext(
             states=states,
             targets=list(call.ingredients),
@@ -155,20 +164,29 @@ def execute_chain(
             system_water=water,
             step_index=idx,
         )
+        op = None
         try:
+            op = get_operator(call.symbol)
+            shape = cut_shape(call.symbol, ctx.params)
             effect = op(ctx)
         except (OperatorError, ValueError) as exc:
             if strict:
                 raise
+            states = backup
+            entities = {k: replace(v, state=states[k]) for k, v in entities.items()}
             violations.append(f"第 {idx} 步 {call.symbol}：{exc}")
             traces.append(
-                StepTrace(idx, call.symbol, op.phase, list(call.ingredients), dict(call.params), str(exc), skipped=True)
+                StepTrace(idx, call.symbol, op.phase if op else "?", list(call.ingredients),
+                          dict(call.params), str(exc), before=before_states, after=_snapshot(states, entities),
+                          system_water_before=water, skipped=True)
             )
             continue
 
-        after_states = {k: v.as_dict() for k, v in states.items()}
-        snapshot_before = {k: FoodState.from_dict(before_states[k]) for k in before_states}
-        delta = {k: _state_delta(snapshot_before[k], states[k]) for k in states}
+        delta = {k: _state_delta(backup[k], states[k]) for k in states}
+        if shape:
+            for k in effect.applied_to:
+                entities[k] = entities[k].recut(shape, idx)
+        after_states = _snapshot(states, entities)
         traces.append(
             StepTrace(
                 step=idx,
@@ -184,7 +202,7 @@ def execute_chain(
                 system_water_before=water,
             )
         )
-    return ExecutionResult(states, traces, violations)
+    return ExecutionResult(states, traces, violations, entities)
 
 
 def phase_of(symbol: str) -> str:

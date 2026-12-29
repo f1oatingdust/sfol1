@@ -26,7 +26,7 @@ def cases():
                 calls, timing = result
                 seconds = sum(s["seconds"] for s in timing["stages"])
                 yield dict(name=f"{load_ingredients()[key].name_zh} · {label} · {method} {seconds}秒",
-                           ingredients=[key], calls=calls)
+                           ingredients=[key], calls=calls, masses={key: 200})
 
 
 if __name__ == "__main__":

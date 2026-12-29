@@ -238,6 +238,7 @@ def evaluate_recipe(
     check_feasibility: bool = False,
     profile: NutritionProfile | dict[str, Any] | None = None,
     use_assays: bool = False,
+    masses: dict[str, float] | None = None,
 ) -> tuple[ScoreReport, ExecutionResult]:
     """执行算子链并输出结构化评分、归因与诊断（v0.2 支持个体化 profile 与实测锚定）。"""
     keys = list(ingredients)
@@ -257,7 +258,7 @@ def evaluate_recipe(
         w = resolve_weights(template_key, prof)
 
     violations = check_constraints(keys, chain, template_key, use_assays=use_assays) if check_feasibility else []
-    result = execute_chain(keys, chain, strict=False, use_assays=use_assays)
+    result = execute_chain(keys, chain, strict=False, use_assays=use_assays, masses=masses)
     violations = list(dict.fromkeys(violations + result.violations))
     symbols = [c.symbol for c in chain]
     has_finish = "Finish" in symbols
@@ -273,7 +274,8 @@ def evaluate_recipe(
     nutrition_dict = None
     nut_penalty = 0.0
     if prof is not None:
-        nutrition_report = estimate_nutrition(keys, chain, prof)
+        applied = [call for call, trace in zip(chain, result.traces) if not trace.skipped]
+        nutrition_report = estimate_nutrition(keys, applied, prof, entities=result.entities)
         nutrition_dict = nutrition_report.as_dict()
         nut_penalty = nutrition_penalty(nutrition_report, prof)
 

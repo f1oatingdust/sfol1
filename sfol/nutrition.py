@@ -11,6 +11,8 @@ from typing import Any, Iterable
 
 from sfol.assays import load_assays
 from sfol.engine import normalize_calls
+from sfol.entity import FoodEntity
+from sfol.operators.preprocess import Marinate
 from sfol.state import clamp, load_templates
 
 DIET_PRESETS: dict[str, dict[str, Any]] = {
@@ -187,11 +189,12 @@ def estimate_nutrition(
     ingredients: Iterable[str],
     calls: Iterable[Any],
     profile: NutritionProfile | None = None,
+    entities: dict[str, FoodEntity] | None = None,
 ) -> NutritionReport:
     """基于食材实测库与算子参数估算单份钠、脂肪、热量与蛋白质。"""
     prof = profile or NutritionProfile()
-    assays = load_assays()
-    keys = list(ingredients)
+    keys = list(dict.fromkeys(ingredients))
+    assays = load_assays() if entities is None else {k: e.assay for k, e in entities.items()}
     chain = normalize_calls(calls)
     unknown = [k for k in keys if k not in assays]
     if unknown:
@@ -212,24 +215,24 @@ def estimate_nutrition(
         protein += prot
         breakdown.append({"source": source, "sodium_mg": round(na, 1), "fat_g": round(f, 2), "kcal": round(kcal, 1)})
 
-    # 1. 食材本体（按 assays 的 serving_g 计）
+    # 1. 以投入克重折算每 100g 参考值。没有执行轨迹时保留参考份量。
+    grams_by_key = {k: assays[k].serving_g if entities is None else entities[k].mass_g for k in keys}
     for key in keys:
         a = assays[key]
-        factor = a.serving_g / 100.0
+        factor = grams_by_key[key] / 100.0
         add(f"食材·{a.name_zh}", a.sodium_mg * factor, a.fat_g * factor, a.calories_per_100g * factor, a.protein_g * factor)
 
     # 2. 算子中的调料与用油
     for call in chain:
         p = call.params
         sym = call.symbol
-        targets = [k for k in call.ingredients if k in assays]
-        serving_of = lambda ks: sum(assays[k].serving_g for k in ks) / 100.0
+        targets = [k for k in (call.ingredients or keys) if k in grams_by_key]
         conc = float(p.get("concentration", 1.0)) if sym == "Sauce" else 1.0
 
         if sym == "Marinate":
-            salt_pct = float(p.get("salt_pct", 0.0))
+            salt_pct = float(p.get("salt_pct", Marinate.default_params["salt_pct"]))
             # 腌制盐分按 60% 吸收计入成品
-            salt_g = serving_of(targets) * salt_pct / 100.0 * 0.6
+            salt_g = sum(grams_by_key[k] for k in dict.fromkeys(targets)) * salt_pct / 100.0 * 0.6
             add("腌制·盐", salt_g * SODIUM_PER_G["salt"], 0.0, 0.0)
         elif sym == "Base":
             salt_g = float(p.get("salt", 0.0)) * 2.0
